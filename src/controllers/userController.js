@@ -64,46 +64,11 @@ export async function getPlayedHeroes(req, res){
     return getYourHeroes(
         req,
         res,
-        userService.getPlayedHeroes,
+        (id) => userService.getPlayedHeroes(id, req.query.sort),
         "Could not load played heroes"
     );
 }
 
-export async function getHeroesByWins(req, res){
-    return getYourHeroes(
-        req,
-        res,
-        userService.getHeroesByWins,
-        "Could not load played heroes sorted by wins"
-    );
-}
-
-export async function getHeroesByMatches(req, res){
-    return getYourHeroes(
-        req,
-        res,
-        userService.getHeroesByMatches,
-        "Could not load played heroes sorted by matches"
-    );
-}
-
-export async function getHeroesByKills(req, res){
-    return getYourHeroes(
-        req,
-        res,
-        userService.getHeroesByKills,
-        "Could not load played heroes sorted by kills"
-    );
-}
-
-export async function getHeroesByDeaths(req, res){
-    return getYourHeroes(
-        req,
-        res,
-        userService.getHeroesByDeaths,
-        "Could not load played heroes sorted by deaths"
-    );
-}
 
 export async function getSpecificHeroOfUser(req, res){
     return getSpecificHero(

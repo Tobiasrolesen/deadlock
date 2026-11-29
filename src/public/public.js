@@ -10,14 +10,8 @@ const patchnoteList = document.querySelector("#patchnote-list");
 const patchnotesStatus = document.querySelector("#patchnotes-status");
 const heroScoreboard = document.querySelector("#hero-scoreboard");
 const heroScoreboardStatus = document.querySelector("#hero-scoreboard-status");
-const matchHistoryButton = document.querySelector("#match-history-button");
-const matchHistoryDialog = document.querySelector("#match-history-dialog");
-const matchHistoryClose = document.querySelector("#match-history-close");
-const matchHistoryStatus = document.querySelector("#match-history-status");
-const matchHistoryList = document.querySelector("#match-history-list");
-const matchHeroDetailsCache = new Map();
+
 let matchTrendRenderVersion = 0;
-let matchHistoryRenderVersion = 0;
 
 const matchHistoryButton = document.querySelector("#match-history-button");
 const matchHistoryDialog = document.querySelector("#match-history-dialog");
@@ -42,6 +36,7 @@ const heroMatchesList = document.getElementById("hero-matches-list");
 
 const playerHeroList = document.querySelector("#player-hero-list");
 const heroListCount = document.querySelector("#hero-record-count");
+const heroSortSelect = document.querySelector("#hero-sort-select");
 
 let selectedHeroId = null;
 let currentPlayerId = null;
@@ -49,6 +44,7 @@ let currentPlayerName = "";
 const matchHeroDetailsCache = new Map();
 let matchHistoryRenderVersion = 0;
 let playedHeroesRenderVersion = 0;
+let heroListRequestVersion = 0;
 
 const formatNumber = value => new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 1,
@@ -680,13 +676,23 @@ async function loadPlayedHeroes(records) {
                 name.textContent =
                     details.name || `Hero ${record.hero_id}`;
 
-                // Matches played
-                const matches = document.createElement("p");
-                matches.className = "played-hero-matches";
-                matches.textContent =
-                    `${formatNumber(record.matches_played)} matches`;
 
-                card.append(image, name, matches);
+
+
+                // Statistik baseret på det valgte sorteringsfelt
+                const sortStat = getHeroSortStat(record);
+
+                const stat = document.createElement("p");
+                stat.className = "played-hero-stat";
+
+                if (sortStat) {
+                    stat.textContent = `${sortStat.label}: ${sortStat.value}`;
+                } else {
+                    stat.hidden = true;
+                }
+
+                card.append(image, name, stat);
+
 
                 return card;
             })
@@ -706,6 +712,85 @@ async function loadPlayedHeroes(records) {
         playerHeroList.textContent = "Could not load this player's heroes.";
     }
 }
+
+async function fetchPlayedHeroes(accountId = currentPlayerId) {
+    if (!accountId) return [];
+
+    const requestVersion = ++heroListRequestVersion;
+
+    const sortBy = heroSortSelect.value;
+
+    try {
+        const records = await fetchJson(
+            `/api/user/${encodeURIComponent(accountId)}/herolist?sort=${encodeURIComponent(sortBy)}`
+        );
+
+        // Undgå at en ældre forespørgsel overskriver en nyere.
+        if (
+            requestVersion !== heroListRequestVersion ||
+            accountId !== currentPlayerId
+        ) {
+            return [];
+        }
+
+        const heroes = Array.isArray(records) ? records : [];
+
+        loadPlayedHeroes(heroes);
+
+        return heroes;
+
+    } catch (error) {
+        if (requestVersion !== heroListRequestVersion) return [];
+
+        console.error("Could not fetch played heroes:", error);
+
+        heroListCount.textContent = "Unavailable";
+        playerHeroList.textContent = "Could not load this player's heroes.";
+
+        return [];
+    }
+}
+
+
+function getHeroSortStat(record) {
+    const sortKey = heroSortSelect?.value || "time_played";
+
+    const labels = {
+        time_played: "Playtime",
+        wins: "Wins",
+        matches_played: "Matches",
+        kills: "Kills",
+        deaths: "Deaths"
+    };
+
+    const rawValue = record[sortKey];
+
+    if (rawValue === null || rawValue === undefined || rawValue === "") {
+        return null;
+    }
+
+    const value = Number(rawValue);
+
+    if (!Number.isFinite(value)) {
+        return null;
+    }
+
+    // Omregn sekunder til timer
+    if (sortKey === "time_played") {
+        return {
+            key: sortKey,
+            label: labels[sortKey],
+            value: `${formatNumber((value / 3600).toFixed(1))} hours`
+        };
+    }
+
+    return {
+        key: sortKey,
+        label: labels[sortKey] || sortKey,
+        value: formatNumber(value)
+    };
+}
+
 
 async function openHeroDetails(heroId, details) {
     selectedHeroId = heroId;
@@ -840,7 +925,7 @@ searchForm.addEventListener("submit", async event => {
         const records = await fetchJson(`/api/user/${encodeURIComponent(player.account_id)}/hero-stats`);
         renderStats(Array.isArray(records) ? records : []);
 
-        loadPlayedHeroes(Array.isArray(records) ? records : []);
+        await fetchPlayedHeroes(player.account_id);
         try {
             const matches = await fetchJson(`/api/user/${encodeURIComponent(player.account_id)}/matches`);
             renderMatchTrends(matches);
@@ -990,5 +1075,18 @@ heroMatchesClose.addEventListener("click", () => {
 heroMatchesDialog.addEventListener("click", event => {
     if (event.target === heroMatchesDialog) {
         heroMatchesDialog.close();
+    }
+});
+
+heroSortSelect.addEventListener("change", async () => {
+    if (!currentPlayerId) return;
+
+    try {
+        await fetchPlayedHeroes(currentPlayerId);
+    } catch (error) {
+        console.error("Could not sort played heroes:", error);
+
+        heroListCount.textContent = "Unavailable";
+        playerHeroList.textContent = "Could not sort this player's heroes.";
     }
 });

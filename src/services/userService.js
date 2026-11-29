@@ -97,38 +97,31 @@ export async function getHeroStatsByUserId(id) {
     }
 }
 
-export async function getPlayedHeroes(id) {
+export async function getPlayedHeroes(id, sortBy = 'time_played') {
     const usersHeroes = await useFetchHero(id);
 
-    return sortPlayedHeroes(usersHeroes, 'time_played');
+    const allowedSortOptions = [
+        'time_played',
+        'wins',
+        'matches_played',
+        'kills',
+        'deaths'
+    ];
+
+    const validSortBy = allowedSortOptions.includes(sortBy)
+        ? sortBy
+        : 'time_played';
+
+    return sortPlayedHeroes(usersHeroes, validSortBy);
 }
 
-export async function getHeroesByWins(id) {
-    const usersHeroes = await useFetchHero(id);
-    return sortPlayedHeroes(usersHeroes, 'wins');
-}
-
-export async function getHeroesByMatches(id) {
-    const usersHeroes = await useFetchHero(id);
-    return sortPlayedHeroes(usersHeroes, 'matches_played');
-}
-
-export async function getHeroesByKills(id) {
-    const usersHeroes = await useFetchHero(id);
-    return sortPlayedHeroes(usersHeroes, 'kills');
-}
-
-export async function getHeroesByDeaths(id) {
-    const usersHeroes = await useFetchHero(id);
-    return sortPlayedHeroes(usersHeroes, 'deaths');
-}
 
 
 //Sorteringsmetode til heroes Standardsortering: time_played
 export function sortPlayedHeroes(herolist, sortBy = 'time_played') {
-    return [...herolist].sort(
-        (a, b) => b[sortBy] - a[sortBy]
-    );
+    return [...herolist].sort((a, b) => {
+        return Number(b[sortBy] || 0) - Number(a[sortBy] || 0);
+    });
 }
 
 export async function getMatchHistoryByUserId(id) {
