@@ -1933,6 +1933,294 @@ a {
     text-align: center;
 }
 
+/*objectives guide */
+.objectives-guide > section + section {
+    border-top: 1px solid rgba(112, 212, 147, 0.13);
+}
+
+.objectives-section {
+    padding: 30px 0;
+}
+
+.objectives-section > h2,
+.objectives-sources h2 {
+    margin: 0 0 12px;
+    font-size: clamp(25px, 3vw, 32px);
+}
+
+.objectives-intro {
+    max-width: 860px;
+    margin-bottom: 20px;
+}
+
+.objective-grid,
+.poi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.objective-grid-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.objective-grid-three .objective-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.poi-image-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.poi-image-pair figure {
+    min-width: 0;
+    margin: 0;
+}
+
+.poi-image-pair img {
+    display: block;
+    width: 100%;
+    height: 110px;
+    padding: 6px;
+    border: 1px solid rgba(112, 212, 147, 0.12);
+    border-radius: 8px;
+    background: rgba(7, 20, 15, 0.45);
+    object-fit: contain;
+}
+
+.poi-image-pair figcaption {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 10px;
+    text-align: center;
+}
+
+.objective-card,
+.poi-card {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid rgba(112, 212, 147, 0.14);
+    border-radius: 12px;
+    background: rgba(15, 39, 27, 0.72);
+}
+
+.objective-card h3,
+.poi-card h3 {
+    margin: 8px 0;
+    color: #e7efe9;
+    font-size: 18px;
+}
+
+.objective-card p,
+.poi-card p,
+.objectives-sources p {
+    margin: 0;
+    color: #b6c8bc;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.objective-card p + p {
+    margin-top: 12px;
+}
+
+.objective-step {
+    color: var(--green);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.objective-card-highlight {
+    border-color: rgba(112, 212, 147, 0.42);
+    background: linear-gradient(145deg, rgba(28, 73, 47, 0.75), rgba(15, 39, 27, 0.72));
+}
+
+.objective-card-feature {
+    padding: clamp(20px, 3vw, 30px);
+}
+
+.objective-feature-image {
+    display: block;
+    width: 100%;
+    height: 220px;
+    margin: 16px 0;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(7, 20, 15, 0.45);
+    object-fit: contain;
+}
+
+.objective-detail-heading {
+    margin: 20px 0 8px;
+    color: var(--green);
+    font-size: 13px;
+}
+
+.objective-stats {
+    margin: 0;
+    border: 1px solid rgba(112, 212, 147, 0.12);
+    border-radius: 8px;
+    background: rgba(7, 20, 15, 0.35);
+}
+
+.objective-stats div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 12px;
+    font-size: 12px;
+}
+
+.objective-stats div + div {
+    border-top: 1px solid rgba(112, 212, 147, 0.1);
+}
+
+.objective-stats dt {
+    color: #a9bdb0;
+}
+
+.objective-stats dd {
+    margin: 0;
+    color: var(--text);
+    font-weight: 700;
+    text-align: right;
+}
+
+.objective-details-list {
+    margin: 0;
+    padding-left: 18px;
+    color: #b6c8bc;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.objective-details-list li + li {
+    margin-top: 7px;
+}
+
+.objective-details-list strong {
+    color: var(--text);
+}
+
+.objective-reward {
+    padding-top: 12px;
+    border-top: 1px solid rgba(112, 212, 147, 0.13);
+}
+
+.objective-reward strong {
+    color: var(--green);
+}
+
+.camp-table-wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(112, 212, 147, 0.16);
+    border-radius: 10px;
+}
+
+.camp-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    color: #c4d2c8;
+    font-size: 12px;
+    text-align: left;
+}
+
+.camp-table th,
+.camp-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid rgba(112, 212, 147, 0.1);
+}
+
+.camp-table thead th {
+    color: var(--green);
+    background: rgba(112, 212, 147, 0.07);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.camp-table tbody th {
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.camp-marker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.camp-marker-icon {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 6px;
+    background-color: rgba(112, 212, 147, 0.06);
+}
+
+
+.camp-table tbody tr:last-child th,
+.camp-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.camp-note {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.poi-card {
+    padding: 17px;
+}
+
+.poi-card h3 {
+    margin-top: 0;
+    font-size: 15px;
+}
+
+.poi-yellow {
+    border-top: 2px solid #f3d850;
+}
+
+.poi-blue {
+    border-top: 2px solid #62c7e1;
+}
+
+.poi-green {
+    border-top: 2px solid var(--green);
+}
+
+.objectives-sources {
+    padding: 24px 0 8px;
+    border-top: 1px solid rgba(112, 212, 147, 0.13);
+}
+
+.objectives-sources h2 {
+    font-size: 18px;
+}
+
+.objectives-sources a {
+    color: var(--green);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.objectives-sources a:hover {
+    color: #a4efb8;
+}
+
+
 @media (max-width: 700px) {
     .map-guide-box {
         padding: 18px;
@@ -1965,6 +2253,12 @@ a {
     .map-lane-reversed .map-lane-content {
         grid-column: auto;
         grid-row: auto;
+    }
+
+    .objective-grid,
+    .objective-grid-two,
+    .poi-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .map-heading {
