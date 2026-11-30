@@ -15,7 +15,11 @@
     </a>
     <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link" href="/">Overview</a>
-        <a class="nav-link is-active" href="/items.html" aria-current="page">Items</a>
+        <a class="nav-link" href="/#popular-heroes">Hero trends</a>
+        <a class="nav-link" href="/#player-stats">Player stats</a>
+        <a class="nav-link" href="/#updates">Updates</a>
+        <a class="nav-link is-active" href="/items" aria-current="page">Items</a>
+        <a class="nav-link" href="/map">Guides</a>
     </nav>
 </header>
 
@@ -29,6 +33,15 @@
                 <p class="page-hero-description">Browse the catalog of items available in Deadlock.</p>
                 <label for="item-search">Search for an item:</label>
                 <input type="text" id="item-search" placeholder="Search for an item...">
+                <div class="hero-sort">
+                    <label for="item-slot">Filter by slot</label>
+                    <select id="item-slot">
+                        <option value="">All slots</option>
+                        <option value="weapon">Weapons</option>
+                        <option value="spirit">Spirit</option>
+                        <option value="vitality">Vitality</option>
+                    </select>
+                </div>
             </div>
         <p id="itemsStatus" role="status" aria-live="polite">Loading items…</p>
         <div id="itemList" class="item-grid"></div>

@@ -11,6 +11,7 @@ const heroScoreboard = document.querySelector("#hero-scoreboard");
 const heroScoreboardStatus = document.querySelector("#hero-scoreboard-status");
 const itemList = document.querySelector("#itemList");
 const itemsStatus = document.querySelector("#itemsStatus");
+const itemSlot = document.getElementById("item-slot");
 const itemDialog = document.querySelector("#item-dialog");
 const itemDialogContent = document.querySelector("#item-dialog-content");
 const itemDialogClose = document.querySelector("#item-dialog-close");
@@ -655,21 +656,6 @@ function createItemCard(item) {
     return card;
 }
 
-function formatItemHeroes(heroes) {
-    const values = Array.isArray(heroes)
-        ? heroes
-        : Array.isArray(heroes?.value)
-            ? heroes.value
-            : heroes == null
-                ? []
-                : [heroes];
-    return values.map(hero => {
-        if (typeof hero === "string" || typeof hero === "number") return String(hero);
-        if (hero && typeof hero === "object") return hero.name || hero.id || "";
-        return "";
-    }).filter(Boolean).join(", ") || "Not available";
-}
-
 function addItemDetail(details, label, value) {
     const term = document.createElement("dt");
     term.textContent = label;
@@ -720,9 +706,6 @@ function renderItemDetails(item) {
     addItemDetail(details, "Tier", item.tier);
     addItemDetail(details, "Slot", item.slot);
     addItemDetail(details, "Type", item.type);
-    addItemDetail(details, "Heroes", formatItemHeroes(item.heroes));
-    addItemDetail(details, "Purchasable", item.shopable ? "Yes" : "No");
-
     itemDialogContent.replaceChildren(title, summary, details);
 }
 
@@ -746,7 +729,7 @@ async function loadItems() {
     try {
         const items = await fetchJson("/api/deadlock/items/type/upgrade");
         itemList.replaceChildren(...items.map(createItemCard));
-        itemsStatus.textContent = `${items.length} items`;
+        filterItems();
     } catch {
         itemsStatus.textContent = "Items couldn't load.";
     }
@@ -1047,9 +1030,6 @@ function formatHeroDescription(text) {
 }
 
 
-loadHeroScoreboard();
-loadPatchnotes();
-
 searchForm?.addEventListener("submit", async event => {
     event.preventDefault();
     const query = searchInput.value.trim();
@@ -1131,12 +1111,14 @@ function itemDescriptionToText(html) {
 
 function filterItems() {
     const term = document.querySelector("#item-search").value.trim().toLowerCase();
+    const slot = itemSlot.value;
 
     let visible = 0;
     itemList.querySelectorAll(".item-card").forEach(card => {
         const matchesName = card.dataset.name.includes(term);
+        const matchesSlot = !slot || card.dataset.slot === slot;
 
-        card.hidden = !(matchesName);
+        card.hidden = !(matchesName && matchesSlot);
         if (!card.hidden) visible++;
     });
 
@@ -1144,17 +1126,18 @@ function filterItems() {
 }
 
 document.querySelector("#item-search")?.addEventListener("input", filterItems);
-matchHistoryButton.addEventListener("click", () => {
+itemSlot?.addEventListener("change", filterItems);
+matchHistoryButton?.addEventListener("click", () => {
     if (!matchHistoryButton.disabled) matchHistoryDialog.showModal();
 });
 
-matchHistoryClose.addEventListener("click", () => matchHistoryDialog.close());
+matchHistoryClose?.addEventListener("click", () => matchHistoryDialog.close());
 
-matchHistoryDialog.addEventListener("click", event => {
+matchHistoryDialog?.addEventListener("click", event => {
     if (event.target === matchHistoryDialog) matchHistoryDialog.close();
 });
 
-heroMatchesButton.addEventListener("click", async () => {
+heroMatchesButton?.addEventListener("click", async () => {
     if (!selectedHeroId || !currentPlayerId) return;
 
     heroMatchesButton.disabled = true;
@@ -1251,21 +1234,21 @@ heroMatchesButton.addEventListener("click", async () => {
     }
 });
 
-heroDetailsClose.addEventListener("click", () => {
+heroDetailsClose?.addEventListener("click", () => {
     heroDetailsDialog.close();
 });
 
-heroMatchesClose.addEventListener("click", () => {
+heroMatchesClose?.addEventListener("click", () => {
     heroMatchesDialog.close();
 });
 
-heroMatchesDialog.addEventListener("click", event => {
+heroMatchesDialog?.addEventListener("click", event => {
     if (event.target === heroMatchesDialog) {
         heroMatchesDialog.close();
     }
 });
 
-heroSortSelect.addEventListener("change", async () => {
+heroSortSelect?.addEventListener("change", async () => {
     if (!currentPlayerId) return;
 
     try {
