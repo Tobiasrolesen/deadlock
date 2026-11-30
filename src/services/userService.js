@@ -145,7 +145,7 @@ export async function getMatchHistoryByUserId(id) {
 }
 
 export async function getSpecificHeroOfUser(id, heroId){
-    const allHeroes = await userRepository.getHeroStatsByUserId(id);
+    const allHeroes = await getHeroStatsByUserId(id);
     if (!allHeroes || allHeroes.length === 0) {
         return [];
     }
