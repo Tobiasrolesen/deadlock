@@ -4,6 +4,7 @@ import axios from 'axios';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import app from '../app.js';
+import { getBuilds } from '../repository/buildsRepository.js';
 
 vi.mock('axios', () => ({ default: { get: vi.fn() } }));
 
@@ -63,6 +64,46 @@ test('builds use the active season, ranked matches and latest season-updated ver
             min_unix_timestamp: 1000, limit: 1,
         },
     });
+});
+
+test('build detail requests are concurrent in batches and remain ordered by matches', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(2000 * 1000);
+    const stats = [
+        { hero_build_id: 1, matches: 20, wins: 10, players: 5 },
+        { hero_build_id: 2, matches: 100, wins: 60, players: 30 },
+        { hero_build_id: 3, matches: 80, wins: 40, players: 20 },
+        { hero_build_id: 4, matches: 60, wins: 30, players: 15 },
+        { hero_build_id: 5, matches: 40, wins: 20, players: 10 },
+    ];
+    const detailResolvers = {};
+    axios.get.mockImplementation((url, options) => {
+        if (url.endsWith('/ranked-seasons')) return Promise.resolve({ data: [{
+            name: 'Season 2', intervals: [{ start_timestamp: 1000, end_timestamp: 3000 }],
+        }] });
+        if (url.includes('/analytics/hero-build-stats/')) return Promise.resolve({ data: stats });
+        return new Promise(resolve => { detailResolvers[options.params.build_id] = resolve; });
+    });
+
+    const buildsPromise = getBuilds(13);
+    await vi.waitFor(() => expect(Object.keys(detailResolvers)).toHaveLength(3));
+    expect(Object.keys(detailResolvers).map(Number)).toEqual([2, 3, 4]);
+    for (const id of [4, 3, 2]) {
+        detailResolvers[id]({ data: [{ hero_build: {
+            hero_id: 13, hero_build_id: id, last_updated_timestamp: 1600,
+        } }] });
+    }
+
+    await vi.waitFor(() => expect(Object.keys(detailResolvers)).toHaveLength(5));
+    expect(Object.keys(detailResolvers).map(Number)).toEqual([1, 2, 3, 4, 5]);
+    for (const id of [5, 1]) {
+        detailResolvers[id]({ data: [{ hero_build: {
+            hero_id: 13, hero_build_id: id, last_updated_timestamp: 1600,
+        } }] });
+    }
+
+    const result = await buildsPromise;
+    now.mockRestore();
+    expect(result.builds.map(build => build.ranked_stats.matches)).toEqual([100, 80, 60, 40, 20]);
 });
 
 test('no active season fails explicitly without requesting build statistics', async () => {

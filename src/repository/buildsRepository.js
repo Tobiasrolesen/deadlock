@@ -49,19 +49,21 @@ export async function getBuilds(heroId) {
     }
 
     const builds = [];
-    for (const entry of [...stats].sort((a, b) => b.matches - a.matches).slice(0, 10)) {
-        const response = await axios.get('https://api.deadlock-api.com/v1/builds', {
-            params: {
-                hero_id: heroId,
-                build_id: entry.hero_build_id,
-                only_latest: true,
-                min_unix_timestamp: seasonStart,
-                limit: 1,
-            },
-            timeout: 5000,
-        });
-        if (!Array.isArray(response.data)) throw new Error('Invalid builds response');
-        if (response.data.length) {
+    const rankedEntries = [...stats].sort((a, b) => b.matches - a.matches).slice(0, 10);
+    for (let index = 0; index < rankedEntries.length; index += 3) {
+        const batch = await Promise.all(rankedEntries.slice(index, index + 3).map(async entry => {
+            const response = await axios.get('https://api.deadlock-api.com/v1/builds', {
+                params: {
+                    hero_id: heroId,
+                    build_id: entry.hero_build_id,
+                    only_latest: true,
+                    min_unix_timestamp: seasonStart,
+                    limit: 1,
+                },
+                timeout: 5000,
+            });
+            if (!Array.isArray(response.data)) throw new Error('Invalid builds response');
+            if (!response.data.length) return null;
             const build = response.data[0];
             if (build.hero_build?.hero_build_id !== entry.hero_build_id ||
                 build.hero_build?.hero_id !== heroId ||
@@ -69,12 +71,13 @@ export async function getBuilds(heroId) {
                 build.hero_build.last_updated_timestamp < seasonStart) {
                 throw new Error('Invalid build details');
             }
-            builds.push({ ...build, ranked_stats: {
+            return { ...build, ranked_stats: {
                 matches: entry.matches,
                 wins: entry.wins,
                 players: entry.players,
-            } });
-        }
+            } };
+        }));
+        builds.push(...batch.filter(Boolean));
     }
     return { season: { name: season.name, start_timestamp: seasonStart }, builds };
 }
