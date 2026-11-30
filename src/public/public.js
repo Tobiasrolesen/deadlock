@@ -28,11 +28,11 @@ const heroDetailsImage = document.querySelector("#hero-details-image");
 const heroDetailsName = document.querySelector("#hero-details-name");
 const heroDetailsDescription = document.querySelector("#hero-details-description");
 const heroDetailsDescriptionShort = document.querySelector("#hero-details-description-short");
-const heroMatchesDialog = document.getElementById("hero-matches-dialog");
-const heroMatchesClose = document.getElementById("hero-matches-close");
-const heroMatchesTitle = document.getElementById("hero-matches-title");
-const heroMatchesStatus = document.getElementById("hero-matches-status");
-const heroMatchesList = document.getElementById("hero-matches-list");
+ const heroMatchesDialog = document.querySelector("#hero-matches-dialog");
+ const heroMatchesClose = document.querySelector("#hero-matches-close");
+ const heroMatchesTitle = document.querySelector("#hero-matches-title");
+ const heroMatchesStatus = document.querySelector("#hero-matches-status");
+ const heroMatchesList = document.querySelector("#hero-matches-list");
 
 const playerHeroList = document.querySelector("#player-hero-list");
 const heroListCount = document.querySelector("#hero-record-count");
@@ -636,16 +636,23 @@ async function loadPlayedHeroes(records) {
     try {
         const heroCards = await Promise.all(
             heroes.map(async record => {
-                const details = await fetchMatchHeroDetails(record.hero_id);
+                const details = record.hero_details || await fetchMatchHeroDetails(record.hero_id);
 
                 const card = document.createElement("article");
                 card.className = "played-hero-card";
                 card.style.cursor = "pointer";
-
+                card.tabIndex = 0;
+                card.setAttribute("role", "button");
                 card.addEventListener("click", () => {
                     openHeroDetails(record.hero_id, details);
                 });
-
+                 card.addEventListener("keydown", event => {
+                     if (event.key === "Enter" || event.key === " ") {
+                         event.preventDefault();
+                         openHeroDetails(record.hero_id, details);
+                     }
+                 });
+                
                 // Hero image
                 const image = document.createElement("img");
                 image.className = "played-hero-image";
