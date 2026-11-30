@@ -1,5 +1,6 @@
 import * as heroesService from '../services/heroesService.js';
 
+
 export async function getHeroScoreboard(req, res) {
     try {
         const scoreboard = await heroesService.getHeroScoreboard();
