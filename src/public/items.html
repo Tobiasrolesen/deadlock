@@ -29,10 +29,18 @@
         <div class="section-heading">
             <div><p class="eyebrow">ITEM CATALOG</p><h1 id="items-title">Deadlock items</h1></div>
         </div>
-            <div class="page-hero-inner">
+            <div class="items-intro">
                 <p class="page-hero-description">Browse the catalog of items available in Deadlock.</p>
-                <label for="item-search">Search for an item:</label>
-                <input type="text" id="item-search" placeholder="Search for an item...">
+                <a class="items-builds-link" href="/items/builds">Explore hero builds <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="items-filters">
+                <div class="items-search">
+                    <label for="item-search">Search items</label>
+                    <div class="items-search-field">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+                        <input type="search" id="item-search" placeholder="Search by item name" autocomplete="off" aria-controls="itemList" aria-describedby="itemsStatus">
+                    </div>
+                </div>
                 <div class="hero-sort">
                     <label for="item-slot">Filter by slot</label>
                     <select id="item-slot">

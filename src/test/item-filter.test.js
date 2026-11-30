@@ -6,6 +6,9 @@ test('slot filter works with search, including selections made while items load'
     const source = readFileSync(new URL('../public/public.js', import.meta.url), 'utf8');
     const html = readFileSync(new URL('../public/items.html', import.meta.url), 'utf8');
     expect(html).toContain('for="item-slot"');
+    expect(html).toContain('class="items-builds-link" href="/items/builds"');
+    expect(html).toContain('type="search" id="item-search"');
+    expect(html).toContain('aria-controls="itemList"');
     for (const slot of ['weapon', 'spirit', 'vitality']) {
         expect(html).toContain(`value="${slot}"`);
     }
@@ -92,4 +95,14 @@ test('slot filter works with search, including selections made while items load'
     search.listeners.input();
     expect(list.children.map(card => card.hidden)).toEqual([false, false, false]);
     expect(status.textContent).toBe('3 items');
+
+    search.value = 'strike    spirit';
+    search.listeners.input();
+    expect(list.children.map(card => card.hidden)).toEqual([false, true, true]);
+    expect(status.textContent).toBe('1 items');
+
+    search.value = 'nonexistent';
+    search.listeners.input();
+    expect(list.children.map(card => card.hidden)).toEqual([true, true, true]);
+    expect(status.textContent).toBe('0 items');
 });
