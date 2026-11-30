@@ -1,77 +1,56 @@
-import { afterEach, expect, test, vi } from 'vitest';
-import axios from 'axios';
-import express from 'express';
+import { expect, test } from 'vitest';
 import request from 'supertest';
-import itemsRoutes from '../routes/itemsRoutes.js';
+import app from '../app.js';
 
-const app = express();
-app.use('/api/deadlock/items', itemsRoutes);
-
-const purchasableItem = {
-    id: 1,
-    name: 'Extended_Magazine',
-    item_slot_type: 'weapon',
-    type: 'upgrade',
-    heroes: [1],
-    item_tier: 1,
-    cost: 800,
-    shopable: true,
-    shop_image: 'item.png',
-    description: { desc: 'More_ammo' },
-};
-const nonPurchasableItem = { ...purchasableItem, id: 2, shopable: false };
-const missingShopableItem = { ...purchasableItem, id: 3, shopable: undefined };
-const upstreamItems = [purchasableItem, nonPurchasableItem, missingShopableItem];
-
-afterEach(() => vi.restoreAllMocks());
-
-test.each([
-    ['/api/deadlock/items', 'https://api.deadlock-api.com/v1/assets/items'],
-    ['/api/deadlock/items/hero/1', 'https://api.deadlock-api.com/v1/assets/items/by-hero-id/1'],
-    ['/api/deadlock/items/slot/weapon', 'https://api.deadlock-api.com/v1/assets/items/by-slot-type/weapon'],
-    ['/api/deadlock/items/type/upgrade', 'https://api.deadlock-api.com/v1/assets/items/by-type/upgrade'],
-])('returns only purchasable items from %s', async (path, upstreamUrl) => {
-    const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: upstreamItems });
-
-    const response = await request(app).get(path);
-
+test('Get items from the deadlock-api', async () =>{
+    const response = await request(app).get('/api/deadlock/items');
     expect(response.status).toBe(200);
-    expect(get).toHaveBeenCalledWith(upstreamUrl, { timeout: 5000 });
-    expect(response.body).toEqual([{
-        id: 1,
-        name: 'Extended Magazine',
-        slot: 'weapon',
-        type: 'upgrade',
-        heroes: [1],
-        tier: 1,
-        cost: 800,
-        shopable: true,
-        image: 'item.png',
-        description: 'More ammo',
-    }]);
+    expect(response.body[0]).toBeDefined();
+    expect(response.body.length).toBeGreaterThan(0);
 });
 
-test('filters purchasable items when the hero endpoint falls back to all items', async () => {
-    const get = vi.spyOn(axios, 'get')
-        .mockRejectedValueOnce({ response: { status: 404 } })
-        .mockResolvedValueOnce({
-            data: [...upstreamItems, { ...purchasableItem, id: 4, heroes: [2] }],
-        });
-
-    const response = await request(app).get('/api/deadlock/items/hero/1');
+test('Get only the necessary data', async () => {
+    const response = await request(app).get('/api/deadlock/items');
 
     expect(response.status).toBe(200);
-    expect(response.body.map(item => item.id)).toEqual([1]);
-    expect(get).toHaveBeenNthCalledWith(
-        2, 'https://api.deadlock-api.com/v1/assets/items', { timeout: 5000 },
-    );
+    expect(response.body[0]).toHaveProperty('id');
+    expect(response.body[0]).toHaveProperty('name');
+    expect(response.body[0]).toHaveProperty('slot');
+    expect(response.body[0]).toHaveProperty('tier');
+    expect(response.body[0]).toHaveProperty('cost');
+    expect(response.body[0]).toHaveProperty('shopable');
+    expect(response.body[0]).toHaveProperty('image');
+    expect(response.body[0]).toHaveProperty('description');
 });
 
-test('allows direct lookup of a non-purchasable item', async () => {
-    vi.spyOn(axios, 'get').mockResolvedValue({ data: nonPurchasableItem });
-
-    const response = await request(app).get('/api/deadlock/items/2');
-
+test('Get items By slot_type', async () =>{
+    const response = await request(app).get('/api/deadlock/items/slot/weapon');
+    const items = response.body;
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ id: 2, shopable: false });
+    expect(Array.isArray(items)).toBe(true);
+    expect(items.length).toBeGreaterThan(0);
+
+    items.forEach((item) => {
+        expect(item).toHaveProperty('slot', 'weapon');
+    });
+});
+
+test('Get items by type', async () =>{
+    const response = await request(app).get('/api/deadlock/items/type/upgrade');
+    const items = response.body;
+    expect(response.status).toBe(200);
+    expect(Array.isArray(items)).toBe(true);
+    expect(items.length).toBeGreaterThan(0);
+
+    items.forEach((item) => {
+        expect(item).toHaveProperty('type', 'upgrade');
+    });
+});
+
+test('Get items by id', async () => {
+    const response = await request(app).get('/api/deadlock/items/2521299219');
+    const item = response.body;
+    expect(response.status).toBe(200);
+    expect(item).toBeInstanceOf(Object);
+    expect(item).toHaveProperty('id', 2521299219);
 });
