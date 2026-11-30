@@ -18,7 +18,6 @@ app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "
 
 app.use("/api/user", userRoutes);
 app.use("/api/deadlock/patchnotes", patchnotesRoutes);
-
 app.use("/api/deadlock/scoreboards", heroesRoutes);
 app.use("/api/deadlock/items", itemsRoutes);
 app.use("/api/heroes", heroesRoutes);
