@@ -13,7 +13,7 @@ export function cleanDescription(description) {
 export async function getAllItems() {
     try {
         const response = await axios.get('https://api.deadlock-api.com/v1/assets/items', { timeout: 5000 });
-        const items = response.data.map(item => ({
+        const items = response.data.filter(item => item.shopable === true).map(item => ({
             id: item.id,
             name: cleanName(item.name),
             slot: item.item_slot_type ?? item.type ?? null,
@@ -49,7 +49,7 @@ export async function getItemByHeroId(id) {
             });
         }
 
-        const items = data.map(item => ({
+        const items = data.filter(item => item.shopable === true).map(item => ({
             id: item.id,
             name: cleanName(item.name),
             slot: item.item_slot_type ?? item.type ?? null,
@@ -78,7 +78,7 @@ export async function getItemBySlotType(slot_type) {
             if (error.response?.status !== 404 && error.response?.status !== 400) throw error;
         }
 
-        const items = data.map(item => ({
+        const items = data.filter(item => item.shopable === true).map(item => ({
             id: item.id,
             name: cleanName(item.name),
             slot: item.item_slot_type ?? item.type ?? null,
@@ -102,7 +102,7 @@ export async function getItemByType(type) {
         const response = await axios.get(`https://api.deadlock-api.com/v1/assets/items/by-type/upgrade`, { timeout: 5000 });
         const data = response.data;
 
-        const items = data.map(item => ({
+        const items = data.filter(item => item.shopable === true).map(item => ({
             id: item.id,
             name: cleanName(item.name),
             slot: item.item_slot_type ?? item.type ?? null,
