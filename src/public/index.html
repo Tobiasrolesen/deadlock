@@ -54,8 +54,9 @@
                 </div>
             </aside>
         </section>
+    </section>
 
-        <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+    <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
 
         <section class="player-section" id="player-stats" aria-labelledby="player-section-title">
             <header class="section-heading player-section-heading">
@@ -117,7 +118,7 @@
                 </article>
             </section>
 
-            <section class="panel trend-panel" aria-labelledby="trend-title">
+            <section class="panel side-panel" aria-labelledby="trend-title">
                 <header class="panel-heading">
                     <div>
                         <h2 id="trend-title">Match-to-match trend</h2>
@@ -125,6 +126,7 @@
                     </div>
                     <button class="history-button" id="match-history-button" type="button" aria-haspopup="dialog" aria-controls="match-history-dialog" disabled>Loading match history…</button>
                 </header>
+
                 <div class="trend-match-context" id="trend-match-context" aria-live="polite">
                     <span class="trend-result-badge" id="trend-result">Result unavailable</span>
                     <span class="trend-hero" id="trend-hero">Search for a player to see their latest hero.</span>
@@ -185,21 +187,40 @@
                 <aside class="panel side-panel" aria-labelledby="hero-pool-title">
                     <header class="panel-heading">
                         <div>
-                            <h2 id="hero-pool-title">Hero performance</h2>
-                            <p>A snapshot of your selected player's data.</p>
+                            <h2 id="hero-pool-title">Hero Performance</h2>
+                            <p>Choose a hero to view individual performance.</p>
+
+                            <div class="hero-sort">
+                                <label for="hero-sort-select">Sort by</label>
+                                <select id="hero-sort-select">
+                                    <option value="time_played">Playtime</option>
+                                    <option value="wins">Wins</option>
+                                    <option value="matches_played">Matches played</option>
+                                    <option value="kills">Kills</option>
+                                    <option value="deaths">Deaths</option>
+                                </select>
+                            </div>
+
                         </div>
                     </header>
                     <div class="hero-pool-summary">
                         <span class="pool-icon" aria-hidden="true">✦</span>
                         <div>
                             <p class="summary-value" id="hero-record-count">—</p>
-                            <p class="summary-label">hero records available</p>
+                            <p class="summary-label">heroes played</p>
                         </div>
                     </div>
-                    <p class="panel-footer">Hero names are not included in the current hero-stats response.</p>
+
+                    <div class="played-heroes-list" id="player-hero-list">
+                        <p>Search for a player to load their heroes.</p>
+                    </div>
                 </aside>
             </div>
+
         </section>
+
+
+
 
         <section class="popular-heroes-section" id="popular-heroes" aria-labelledby="popular-heroes-title">
             <header class="section-heading">
@@ -214,25 +235,118 @@
             <header class="section-heading">
                 <div><p class="eyebrow">STAY IN THE KNOW</p><h2 id="updates-title">What’s new in Deadlock</h2></div>
                 <p class="section-description">Recent updates from the Deadlock API.</p>
+                <p class="patchnotes-status" id="patchnotes-status" role="status" aria-live="polite">Loading the latest updates…</p>
+                <div class="update-grid" id="patchnote-list"></div>
             </header>
-            <p class="patchnotes-status" id="patchnotes-status" role="status" aria-live="polite">Loading the latest updates…</p>
-            <div class="update-grid" id="patchnote-list"></div>
         </section>
 
-        <dialog class="match-history-dialog" id="match-history-dialog" aria-labelledby="match-history-title">
-            <div class="match-history-dialog-content">
-                <header class="match-history-dialog-heading">
-                    <div>
-                        <h2 id="match-history-title">Match history</h2>
-                        <p>Each match is compared with the one played before it.</p>
-                    </div>
-                    <button class="dialog-close" id="match-history-close" type="button" aria-label="Close match history">×</button>
-                </header>
-                <p class="match-history-status" id="match-history-status" aria-live="polite">Search for a player to load match history.</p>
-                <ol class="match-history-list" id="match-history-list"></ol>
-            </div>
-        </dialog>
-        <footer class="site-footer">Afterhours Deadlock Tracker · Player statistics and updates provided by the Deadlock API</footer>
-    </main>
+
+        </div>
+    </section>
+
+
+    <dialog class="match-history-dialog" id="match-history-dialog" aria-labelledby="match-history-title">
+        <div class="match-history-dialog-content">
+            <header class="match-history-dialog-heading">
+                <div>
+                    <h2 id="match-history-title">Match history</h2>
+                    <p>Each match is compared with the one played before it.</p>
+                </div>
+                <button class="dialog-close" id="match-history-close" type="button" aria-label="Close match history">×</button>
+            </header>
+            <p class="match-history-status" id="match-history-status" aria-live="polite">Search for a player to load match history.</p>
+            <ol class="match-history-list" id="match-history-list"></ol>
+        </div>
+    </dialog>
+    <dialog class="match-history-dialog hero-details-dialog" id="hero-details-dialog">
+        <div class="match-history-dialog-content">
+
+            <header class="match-history-dialog-heading">
+                <div>
+                    <p class="eyebrow">PLAYER PROFILE</p>
+                    <h2 id="hero-details-title">Player's Hero Stats</h2>
+                    <p>Performance with this hero</p>
+                </div>
+
+                <button class="dialog-close" id="hero-details-close"
+                        type="button" aria-label="Close">×</button>
+            </header>
+
+            <section class="hero-profile-header">
+                <img id="hero-details-image" class="hero-details-image"
+                     src="" alt="">
+
+                <div>
+                    <h3 id="hero-details-name">Hero name</h3>
+                    <p id="hero-details-description-short">
+                        Hero description
+                    </p>
+                </div>
+            </section>
+
+            <section class="hero-stats-section">
+                <div class="hero-section-heading">
+                    <h3>Performance overview</h3>
+                    <span class="panel-tag">PLAYER STATS</span>
+                </div>
+
+                <p id="hero-details-status" class="match-history-status">
+                    Loading hero stats...
+                </p>
+
+                <div id="hero-details-content" class="hero-details-content"></div>
+            </section>
+
+            <button class="history-button hero-matches-button"
+                    id="hero-matches-button" type="button" disabled>
+                View hero matches
+            </button>
+
+            <section class="hero-description-section">
+                <div class="hero-section-heading">
+                    <h3>About this hero</h3>
+                    <span class="panel-tag">HERO INFO</span>
+                </div>
+
+                <p id="hero-details-description" class="hero-description-text">
+                    Hero description will appear here.
+                </p>
+            </section>
+
+
+        </div>
+    </dialog>
+    <dialog class="match-history-dialog hero-matches-dialog"
+            id="hero-matches-dialog"
+            aria-labelledby="hero-matches-title">
+
+        <div class="match-history-dialog-content">
+
+            <header class="match-history-dialog-heading">
+                <div>
+                    <p class="eyebrow">HERO MATCH HISTORY</p>
+                    <h2 id="hero-matches-title">Hero Matches</h2>
+                    <p>Each match is compared with the one played before it.</p>
+                </div>
+
+                <button class="dialog-close"
+                        id="hero-matches-close"
+                        type="button"
+                        aria-label="Close hero matches">×</button>
+            </header>
+
+            <p class="match-history-status"
+               id="hero-matches-status"
+               aria-live="polite">
+                Loading hero matches...
+            </p>
+
+            <ol class="match-history-list"
+                id="hero-matches-list"></ol>
+
+        </div>
+    </dialog>
+    <footer class="site-footer">Afterhours Deadlock Tracker · Player statistics and updates provided by the Deadlock API</footer>
+</main>
 </body>
 </html>
