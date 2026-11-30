@@ -281,4 +281,14 @@ test('Data saved 6 minutes ago is expired', () => {
     expect(isCacheExpired(savedAt, now)).toBe(true);
 });
 
+// ----- Timeout på kald til API'et -----
+
+//Søgning på en spiller afbrydes efter 5000 ms hvis API'et ikke svarer
+test('GET /api/user/id times out after 5000 ms', async () => {
+    const id = "76561199095680219" //Spiller der ikke er søgt på før, så svaret ikke kommer fra cachen
+    const start = Date.now();
+    await request(app).get(`/api/user/${id}`);
+    expect(Date.now() - start).toBeLessThan(5500); //5000 ms timeout + lidt tid til resten af kaldet
+}, 10000);
+
 
