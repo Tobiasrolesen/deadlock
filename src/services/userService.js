@@ -172,7 +172,7 @@ export async function getSpecificHeroOfUser(id, heroId){
 }
 
 export async function getHerosMatchesOfUser(id, heroId){
-    const allMatches = await userRepository.getMatchHistoryByUserId(id);
+    const allMatches = await getMatchHistoryByUserId(id);
     if (!allMatches){
         const error = new Error("No existing matches found for this user");
         throw error;
