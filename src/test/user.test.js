@@ -91,7 +91,7 @@ test('Hentede heroliste har navn', async () => {
 });
 
 // ----- Sorteringsmetoder til spillede helte -----
-
+//Sorteringsmetode ændret så disse fejler lige pt
 //Sorteret efter totale wins
 test('Heroliste sorteret efter wins', async () => {
     const userId = "240091069"
