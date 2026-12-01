@@ -2998,7 +2998,7 @@ a {
 /* ----- Admin ----- */
 
 .admin-panel {
-    width: min(100%, 380px);
+    width: min(100%, 460px);
     margin: 48px auto;
 }
 
@@ -3040,4 +3040,31 @@ a {
 
 .admin-form button {
     margin-top: 10px;
+}
+
+.admin-heading {
+    margin: 28px 0 12px;
+    font-size: 16px;
+}
+
+.admin-player-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-raised);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.admin-blocked-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 13px;
 }

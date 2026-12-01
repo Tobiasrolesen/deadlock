@@ -1,5 +1,6 @@
 import * as adminService from "../services/adminService.js";
-import { loginSchema } from "../validators/adminValidator.js";
+import * as blockedService from "../services/blockedService.js";
+import { loginSchema, blockSchema } from "../validators/adminValidator.js";
 
 export async function login(req, res) {
     //Body valideres med Joi før vi rører databasen
@@ -30,4 +31,48 @@ export function logout(req, res) {
 //Viser hvem der er logget ind. Bruges af frontend til at tjekke om tokenet stadig er gyldigt
 export function getLoggedInAdmin(req, res) {
     return res.status(200).json({ username: req.admin.username });
+}
+
+// ----- Blokering af spillere -----
+
+export async function getBlockedPlayers(req, res) {
+    try {
+        const players = await blockedService.getBlockedPlayers();
+        return res.status(200).json(players);
+    } catch (err) {
+        console.log(err);
+        return res.status(503).json({ message: "Blokerede spillere er midlertidigt utilgængelige" });
+    }
+}
+
+export async function blockPlayer(req, res) {
+    const { error, value } = blockSchema.validate(req.body);
+    if (error) {
+        return res.status(400).json({ message: error.details[0].message });
+    }
+
+    try {
+        await blockedService.blockPlayer(value.account_id, value.personaname);
+        return res.status(201).json({ message: "Spilleren er blokeret" });
+    } catch (err) {
+        console.log(err);
+        return res.status(503).json({ message: "Spilleren kunne ikke blokeres lige nu" });
+    }
+}
+
+export async function unblockPlayer(req, res) {
+    if (!/^\d{1,17}$/.test(req.params.id)) {
+        return res.status(400).json({ message: "ID må kun indeholde tal" });
+    }
+
+    try {
+        const removed = await blockedService.unblockPlayer(req.params.id);
+        if (!removed) {
+            return res.status(404).json({ message: "Spilleren er ikke blokeret" });
+        }
+        return res.status(200).json({ message: "Blokeringen er fjernet" });
+    } catch (err) {
+        console.log(err);
+        return res.status(503).json({ message: "Blokeringen kunne ikke fjernes lige nu" });
+    }
 }

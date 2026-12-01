@@ -10,4 +10,8 @@ router.post("/login", adminController.login);
 router.post("/logout", requireAdmin, adminController.logout);
 router.get("/me", requireAdmin, adminController.getLoggedInAdmin);
 
+router.get("/blocked", requireAdmin, adminController.getBlockedPlayers);
+router.post("/blocked", requireAdmin, adminController.blockPlayer);
+router.delete("/blocked/:id", requireAdmin, adminController.unblockPlayer);
+
 export default router;

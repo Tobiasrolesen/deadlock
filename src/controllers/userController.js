@@ -1,4 +1,5 @@
 import * as userService from "../services/userService.js";
+import * as blockedService from "../services/blockedService.js";
 
 //gentagen funktion til at hente sine egne helte
 async function getYourHeroes(req, res, serviceFunction, errorMessage){
@@ -42,7 +43,8 @@ export async function getUserById(req, res) {
 
 export async function getUserByName(req, res){
     const user = await userService.getUserByName(req.params.name);
-    if (!user){
+    //Blokerede spillere får samme svar som spillere der ikke findes
+    if (!user || await blockedService.isBlocked(user.account_id)){
         return res.status(404).send({
             message: "User Not Found",
         });
