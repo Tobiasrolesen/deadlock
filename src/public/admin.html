@@ -42,9 +42,27 @@
         </form>
 
         <!-- Vises når admin er logget ind -->
-        <div class="admin-form" id="admin-logged-in" hidden>
-            <p id="admin-welcome"></p>
-            <button class="history-button" id="admin-logout" type="button">Log out</button>
+        <div id="admin-logged-in" hidden>
+            <div class="admin-form">
+                <p id="admin-welcome"></p>
+                <button class="history-button" id="admin-logout" type="button">Log out</button>
+            </div>
+
+            <!-- Søg en spiller frem på Steam-navn og bloker den -->
+            <h2 class="admin-heading">Block a player</h2>
+            <form class="admin-form" id="admin-player-search" method="post">
+                <label for="admin-player-name">Steam name</label>
+                <input id="admin-player-name" name="player" type="search" autocomplete="off" required maxlength="64">
+                <button class="history-button" type="submit">Search</button>
+            </form>
+            <div class="admin-player-row" id="admin-search-result" hidden>
+                <span id="admin-search-name"></span>
+                <button class="history-button" id="admin-block-button" type="button">Block</button>
+            </div>
+
+            <!-- Liste over blokerede spillere med knap til at fjerne blokeringen -->
+            <h2 class="admin-heading">Blocked players</h2>
+            <ul class="admin-blocked-list" id="admin-blocked-list"></ul>
         </div>
 
         <p class="status-message" id="admin-status" role="status" aria-live="polite"></p>

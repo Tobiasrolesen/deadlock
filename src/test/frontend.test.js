@@ -247,8 +247,11 @@ test('GET /admin serves the admin login page and its script', async () => {
     expect(page.text).toContain('id="admin-login" method="post"');
     expect(page.text).toContain('type="password"');
     expect(page.text).toContain('id="admin-logout"');
+    expect(page.text).toContain('id="admin-player-search"');
+    expect(page.text).toContain('id="admin-blocked-list"');
 
     const adminScript = await request(app).get('/admin.js');
     expect(adminScript.status).toBe(200);
     expect(adminScript.text).toContain('/api/admin/login');
+    expect(adminScript.text).toContain('/api/admin/blocked');
 });
