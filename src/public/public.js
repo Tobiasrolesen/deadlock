@@ -545,7 +545,7 @@ function createPopularHeroCard(entry, hero, index) {
 
     const role = document.createElement("p");
     role.className = "popular-hero-role";
-    role.textContent = hero.role || "Hero details are unavailable.";
+    role.textContent = hero.description?.role || "Hero details are unavailable."; //role ligger under description
 
     const matches = document.createElement("p");
     matches.className = "popular-hero-matches";
