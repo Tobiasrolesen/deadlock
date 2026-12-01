@@ -51,6 +51,7 @@ const matchHeroDetailsCache = new Map();
 let matchHistoryRenderVersion = 0;
 let playedHeroesRenderVersion = 0;
 let heroListRequestVersion = 0;
+const MAX_HERO_MATCHES = 5;
 
 const formatNumber = value => new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 1,
@@ -1161,14 +1162,16 @@ heroMatchesButton?.addEventListener("click", async () => {
         }
 
         // Brug samme sammenligningsfunktion som almindelig match history
-        const history = window.DeadlockMatchTrends.compareHistory(matches);
+        const history = window.DeadlockMatchTrends
+            .compareHistory(matches)
+            .slice(0, MAX_HERO_MATCHES);
 
         heroMatchesList.replaceChildren(
             ...history.map(createMatchHistoryItem)
         );
 
         heroMatchesStatus.textContent = history.length
-            ? `Showing ${history.length} matches with this hero, newest first.`
+            ? `Showing up to ${MAX_HERO_MATCHES} matches with this hero, newest first.`
             : "No matches found for this hero.";
 
         // Hent navne og billeder til heltene i kampene
