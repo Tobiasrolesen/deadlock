@@ -1110,12 +1110,12 @@ function itemDescriptionToText(html) {
 }
 
 function filterItems() {
-    const term = document.querySelector("#item-search").value.trim().toLowerCase();
+    const terms = document.querySelector("#item-search").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const slot = itemSlot.value;
 
     let visible = 0;
     itemList.querySelectorAll(".item-card").forEach(card => {
-        const matchesName = card.dataset.name.includes(term);
+        const matchesName = terms.every(term => card.dataset.name.includes(term));
         const matchesSlot = !slot || card.dataset.slot === slot;
 
         card.hidden = !(matchesName && matchesSlot);
