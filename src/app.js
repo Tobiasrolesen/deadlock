@@ -6,6 +6,7 @@ import userRoutes from "./routes/userRoutes.js";
 import patchnotesRoutes from './routes/patchnotesRoutes.js'
 import heroesRoutes from './routes/heroesRoutes.js'
 import itemsRoutes from './routes/itemsRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import buildsRoutes from './routes/buildsRoutes.js';
 
 //Mongoose connection
@@ -26,5 +27,6 @@ app.use("/api/deadlock/scoreboards", heroesRoutes);
 app.use("/api/deadlock/items", itemsRoutes);
 app.use("/api/deadlock/builds", buildsRoutes);
 app.use("/api/heroes", heroesRoutes);
+app.use("/api/admin", adminRoutes);
 
 export default app;
