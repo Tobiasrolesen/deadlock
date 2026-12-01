@@ -68,9 +68,11 @@ test('frontend script parses as a classic browser script', () => {
     expect(() => new Script(source)).not.toThrow();
 });
 
+//public.js bruges af både forsiden og items-siden, så et id skal findes på en af dem
 test('player stat renderers only target elements present in the page', () => {
     const source = readFileSync(new URL('../public/public.js', import.meta.url), 'utf8');
-    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
+        + readFileSync(new URL('../public/items.html', import.meta.url), 'utf8');
     const selectors = [...source.matchAll(/"#([\w-]+)"/g)].map(([, id]) => id);
 
     selectors.forEach(id => expect(html).toContain(`id="${id}"`));

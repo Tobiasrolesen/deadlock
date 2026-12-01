@@ -29,7 +29,7 @@ test('GET /api/deadlock/scoreboards/heroes/:heroId returns hero details', async 
     expect(response.body).toEqual(expect.objectContaining({
         id: 13,
         name: 'Haze',
-        role: expect.any(String),
+        description: expect.objectContaining({ role: expect.any(String) }), //role ligger under description
         tags: expect.any(Array),
         image: expect.stringMatching(/^https:\/\//),
     }));
