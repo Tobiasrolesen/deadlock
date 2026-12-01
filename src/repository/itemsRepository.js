@@ -1,19 +1,29 @@
 import axios from "axios";
 
+export function cleanName(name) {
+    if (!name) return null;
+    return name.replace(/_/g, " ").trim();
+}
+
+export function cleanDescription(description) {
+    if (!description) return null;
+    return description.replace(/_/g, " ").trim();
+}
+
 export async function getAllItems() {
     try {
         const response = await axios.get('https://api.deadlock-api.com/v1/assets/items', { timeout: 5000 });
-        const items = response.data.map(item => ({
+        const items = response.data.filter(item => item.shopable === true).map(item => ({
             id: item.id,
-            name: item.name,
+            name: cleanName(item.name),
             slot: item.item_slot_type ?? item.type ?? null,
             type: item.type ?? null,
             heroes: item.heroes ?? null,
             tier: item.item_tier ?? null,
             cost: item.cost ?? null,
             shopable: item.shopable ?? false,
-            image: item.image_webp ?? item.image ?? null,
-            description: item.description?.desc ?? null,
+            image: item.shop_image_webp ?? item.shop_image ?? item.image ?? item.image_webp ?? null,
+            description: cleanDescription(item.description?.desc),
         }));
         return items;
     } catch (error) {
@@ -39,17 +49,17 @@ export async function getItemByHeroId(id) {
             });
         }
 
-        const items = data.map(item => ({
+        const items = data.filter(item => item.shopable === true).map(item => ({
             id: item.id,
-            name: item.name,
+            name: cleanName(item.name),
             slot: item.item_slot_type ?? item.type ?? null,
             type: item.type ?? null,
             heroes: item.heroes ?? null,
             tier: item.item_tier ?? null,
             cost: item.cost ?? null,
             shopable: item.shopable ?? false,
-            image: item.image_webp ?? item.image ?? null,
-            description: item.description?.desc ?? null,
+            image: item.shop_image_webp ?? item.shop_image ?? item.image ?? item.image_webp ?? null,
+            description: cleanDescription(item.description?.desc),
         }));
         return items;
     } catch (error) {
@@ -68,17 +78,17 @@ export async function getItemBySlotType(slot_type) {
             if (error.response?.status !== 404 && error.response?.status !== 400) throw error;
         }
 
-        const items = data.map(item => ({
+        const items = data.filter(item => item.shopable === true).map(item => ({
             id: item.id,
-            name: item.name,
+            name: cleanName(item.name),
             slot: item.item_slot_type ?? item.type ?? null,
             type: item.type ?? null,
             heroes: item.heroes ?? null,
             tier: item.item_tier ?? null,
             cost: item.cost ?? null,
             shopable: item.shopable ?? false,
-            image: item.image_webp ?? item.image ?? null,
-            description: item.description?.desc ?? null,
+            image: item.shop_image_webp ?? item.shop_image ?? item.image ?? item.image_webp ?? null,
+            description: cleanDescription(item.description?.desc),
         }));
         return items;
     } catch (error) {
@@ -89,20 +99,20 @@ export async function getItemBySlotType(slot_type) {
 
 export async function getItemByType(type) {
     try {
-        const response = await axios.get(`https://api.deadlock-api.com/v1/assets/items/by-type/${type}`, { timeout: 5000 });
+        const response = await axios.get(`https://api.deadlock-api.com/v1/assets/items/by-type/upgrade`, { timeout: 5000 });
         const data = response.data;
 
-        const items = data.map(item => ({
+        const items = data.filter(item => item.shopable === true).map(item => ({
             id: item.id,
-            name: item.name,
+            name: cleanName(item.name),
             slot: item.item_slot_type ?? item.type ?? null,
             type: item.type ?? null,
             heroes: item.heroes ?? null,
             tier: item.item_tier ?? null,
             cost: item.cost ?? null,
             shopable: item.shopable ?? false,
-            image: item.image_webp ?? item.image ?? null,
-            description: item.description?.desc ?? null,
+            image: item.shop_image_webp ?? item.shop_image ?? item.image ?? item.image_webp ?? null,
+            description: cleanDescription(item.description?.desc),
         }));
         return items;
     } catch (error) {
@@ -118,15 +128,15 @@ export async function getItemById(id) {
 
         return {
             id: item.id,
-            name: item.name,
+            name: cleanName(item.name),
             slot: item.item_slot_type,
             type: item.type ?? null,
             heroes: item.heroes ?? null,
             tier: item.item_tier,
             cost: item.cost ?? null,
             shopable: item.shopable,
-            image: item.image_webp ?? item.image ?? null,
-            description: item.description?.desc ?? null,
+            image: item.shop_image_webp ?? item.shop_image ?? item.image ?? item.image_webp ?? null,
+            description: cleanDescription(item.description?.desc),
         };
     } catch (error) {
         console.error('Error fetching item by ID:', error);

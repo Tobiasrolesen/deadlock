@@ -14,7 +14,7 @@ export async function getHeroScoreboard(req, res) {
 
 export async function getHeroById(req, res) {
     if (!/^\d+$/.test(req.params.id)) {
-        return res.status(400).json({message: 'Hero ID must be numeric'});
+        return res.status(400).json({ message: 'Hero ID must be numeric' });
     }
 
     try {

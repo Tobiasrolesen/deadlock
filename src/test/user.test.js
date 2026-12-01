@@ -85,76 +85,88 @@ test('Hentede heroliste har navn', async () => {
 
     expect(Array.isArray(herolist)).toBe(true);
     for(let i = 0; i < herolist.length - 1; i++){
-        console.log(response.body);
-        expect(herolist[i]).toHaveProperty('hero_name');
-        expect(typeof herolist[i].hero_name).toBe('string');
+        expect(herolist[i]).toHaveProperty('hero_details.name');
+        expect(typeof herolist[i].hero_details.name).toBe('string');
     }
 });
 
 // ----- Sorteringsmetoder til spillede helte -----
 
-//Sorteret efter totale wins
-test('Heroliste sorteret efter wins', async () => {
-    const userId = "240091069"
-    const response = await request(app).get(`/api/user/${userId}/herolist/sortedWins`);
+const userId = "240091069";
+
+const sortTests = [
+    {
+        name: 'wins',
+        sortBy: 'wins',
+        property: 'wins'
+    },
+    {
+        name: 'matches',
+        sortBy: 'matches_played',
+        property: 'matches_played'
+    },
+    {
+        name: 'kills',
+        sortBy: 'kills',
+        property: 'kills'
+    },
+    {
+        name: 'deaths',
+        sortBy: 'deaths',
+        property: 'deaths'
+    }
+];
+
+test.each(sortTests)(
+    'Heroliste sorteret efter $name',
+    async ({ sortBy, property }) => {
+
+        const response = await request(app)
+            .get(`/api/user/${userId}/herolist?sort=${sortBy}`);
+
+        expect(response.status).toBe(200);
+
+        const herolist = response.body;
+
+        expect(Array.isArray(herolist)).toBe(true);
+
+        for (let i = 0; i < herolist.length - 1; i++) {
+            const current = Number(herolist[i][property] || 0);
+            const next = Number(herolist[i + 1][property] || 0);
+
+            expect(current).toBeGreaterThanOrEqual(next);
+        }
+    }
+);
+
+
+/// ----- Kamphistorik/stats for specifik helt man har spillet -----
+//Hente enkelt helts stats
+test('GET stats for specific user', async () => {
+    const userId = "240091069";
+    const heroId = "31"
+    const response = await request(app).get(`/api/user/${userId}/herolist/${heroId}`);
     expect(response.status).toBe(200);
 
-    const herolist = response.body;
-    expect(Array.isArray(herolist)).toBe(true);
-    for(let i = 0; i < herolist.length - 1; i++){
-        const current = herolist[i].wins;
-        const next = herolist[i + 1].wins;
-
-        expect(current).toBeGreaterThanOrEqual(next);
-    }
+    expect(response.body).toHaveProperty('matches_played');
+    expect(response.body).toHaveProperty('wins');
+    expect(response.body).toHaveProperty('kills');
+    expect(response.body).toHaveProperty('deaths');
+    expect(response.body).toHaveProperty('assists');
+    expect(response.body).toHaveProperty('accuracy');
 });
 
-//Sorteret efter totale matches
-test('Heroliste sorteret efter matches', async () => {
-    const userId = "240091069"
-    const response = await request(app).get(`/api/user/${userId}/herolist/sortedMatches`);
+//Hente kamphistorik for enkelt helt
+test('GET matchhistory for specific hero', async () => {
+    const userId = "240091069";
+    const heroId = "31";
+    const response = await request(app).get(`/api/user/${userId}/herolist/${heroId}/matches`);
     expect(response.status).toBe(200);
+    const matchlist = response.body
 
-    const herolist = response.body;
-    expect(Array.isArray(herolist)).toBe(true);
-    for(let i = 0; i < herolist.length - 1; i++){
-        const current = herolist[i].matches_played;
-        const next = herolist[i + 1].matches_played;
-
-        expect(current).toBeGreaterThanOrEqual(next);
-    }
-});
-
-//Sorteret efter totale kills
-test('Heroliste sorteret efter kills', async () => {
-    const userId = "240091069"
-    const response = await request(app).get(`/api/user/${userId}/herolist/sortedKills`);
-    expect(response.status).toBe(200);
-
-    const herolist = response.body;
-    expect(Array.isArray(herolist)).toBe(true);
-    for(let i = 0; i < herolist.length - 1; i++){
-        const current = herolist[i].kills;
-        const next = herolist[i + 1].kills;
-
-        expect(current).toBeGreaterThanOrEqual(next);
-    }
-});
-
-
-//Sorteret efter totale deaths
-test('Heroliste sorteret efter deaths', async () => {
-    const userId = "240091069"
-    const response = await request(app).get(`/api/user/${userId}/herolist/sortedDeaths`);
-    expect(response.status).toBe(200);
-
-    const herolist = response.body;
-    expect(Array.isArray(herolist)).toBe(true);
-    for(let i = 0; i < herolist.length - 1; i++){
-        const current = herolist[i].deaths;
-        const next = herolist[i + 1].deaths;
-
-        expect(current).toBeGreaterThanOrEqual(next);
+    expect(Array.isArray(matchlist)).toBe(true);
+    for(let i = 0; i < matchlist.length; i++){
+        expect(response.body[i]).toHaveProperty('match_id');
     }
 });
 
@@ -268,5 +280,15 @@ test('Data saved 6 minutes ago is expired', () => {
     const savedAt = now - 360000;
     expect(isCacheExpired(savedAt, now)).toBe(true);
 });
+
+// ----- Timeout på kald til API'et -----
+
+//Søgning på en spiller afbrydes efter 5000 ms hvis API'et ikke svarer
+test('GET /api/user/id times out after 5000 ms', async () => {
+    const id = "76561199095680219" //Spiller der ikke er søgt på før, så svaret ikke kommer fra cachen
+    const start = Date.now();
+    await request(app).get(`/api/user/${id}`);
+    expect(Date.now() - start).toBeLessThan(5500); //5000 ms timeout + lidt tid til resten af kaldet
+}, 10000);
 
 

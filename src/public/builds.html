@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Builds — Afterhours Deadlock Tracker</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/builds.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="Afterhours Deadlock Tracker home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-copy"><strong>AFTERHOURS</strong><small>DEADLOCK TRACKER</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Overview</a>
+        <a class="nav-link" href="/#popular-heroes">Hero trends</a>
+        <a class="nav-link" href="/#player-stats">Player stats</a>
+        <a class="nav-link" href="/#updates">Updates</a>
+        <a class="nav-link is-active" href="/items">Items</a>
+        <a class="nav-link" href="/map">Guides</a>
+    </nav>
+</header>
+<main class="page-shell">
+    <section aria-labelledby="builds-title">
+        <div class="breadcrumb"><a href="/items">Items</a><span aria-hidden="true">/</span><span>Builds</span></div>
+        <div class="section-heading">
+            <div><p class="eyebrow">HERO BUILDS</p><h1 id="builds-title">Explore builds</h1></div>
+        </div>
+        <div class="page-hero-inner builds-controls">
+            <div class="builds-filter">
+                <label for="hero-search">Search heroes</label>
+                <input id="hero-search" type="search" placeholder="Search by hero name" autocomplete="off" disabled>
+            </div>
+            <div class="builds-filter">
+                <label for="hero-select">Hero</label>
+                <select id="hero-select" disabled>
+                    <option value="">Loading heroes…</option>
+                </select>
+            </div>
+        </div>
+        <p class="builds-explanation">Showing builds updated during the current ranked season from the 10 most-played builds in ranked matches (minimum 20 matches). Match statistics cover the whole season and may include earlier build versions. Popularity is not an official recommendation.</p>
+        <p id="builds-status" role="status" aria-live="polite">Loading heroes and items…</p>
+        <button id="builds-retry" type="button" hidden>Try again</button>
+        <div id="builds-list"></div>
+        <div id="build-details" aria-live="polite"></div>
+    </section>
+</main>
+</body>
+</html>

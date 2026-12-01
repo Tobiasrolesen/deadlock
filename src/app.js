@@ -7,21 +7,25 @@ import patchnotesRoutes from './routes/patchnotesRoutes.js'
 import heroesRoutes from './routes/heroesRoutes.js'
 import itemsRoutes from './routes/itemsRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import buildsRoutes from './routes/buildsRoutes.js';
 
 //Mongoose connection
 mongoose.connect("mongodb://127.0.0.1:27017/deadlock");
 
 const app = express();
 app.use(express.json());
+app.get("/items/builds", (req, res) => {
+    res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)), "public", "builds.html"));
+});
 app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "public"),
     { extensions: ["html"] }
 ));
 
 app.use("/api/user", userRoutes);
 app.use("/api/deadlock/patchnotes", patchnotesRoutes);
-
 app.use("/api/deadlock/scoreboards", heroesRoutes);
 app.use("/api/deadlock/items", itemsRoutes);
+app.use("/api/deadlock/builds", buildsRoutes);
 app.use("/api/heroes", heroesRoutes);
 app.use("/api/admin", adminRoutes);
 

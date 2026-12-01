@@ -1,7 +1,6 @@
 const searchForm = document.querySelector("#player-search");
 const searchInput = document.querySelector("#player-query");
-const searchButton = searchForm.querySelector("button[type='submit']");
-const statusMessage = document.querySelector("#status-message");
+const searchButton = searchForm?.querySelector("button[type='submit']");
 const profileContent = document.querySelector("#profile-content");
 const favoriteButton = document.querySelector("#favorite-button");
 const playerAvatar = document.querySelector("#player-avatar");
@@ -10,14 +9,48 @@ const patchnoteList = document.querySelector("#patchnote-list");
 const patchnotesStatus = document.querySelector("#patchnotes-status");
 const heroScoreboard = document.querySelector("#hero-scoreboard");
 const heroScoreboardStatus = document.querySelector("#hero-scoreboard-status");
+const itemList = document.querySelector("#itemList");
+const itemsStatus = document.querySelector("#itemsStatus");
+const itemSlot = document.getElementById("item-slot");
+const itemDialog = document.querySelector("#item-dialog");
+const itemDialogContent = document.querySelector("#item-dialog-content");
+const itemDialogClose = document.querySelector("#item-dialog-close");
+const statusMessage = document.querySelector("#status-message");
+
+let matchTrendRenderVersion = 0;
+
 const matchHistoryButton = document.querySelector("#match-history-button");
 const matchHistoryDialog = document.querySelector("#match-history-dialog");
 const matchHistoryClose = document.querySelector("#match-history-close");
 const matchHistoryStatus = document.querySelector("#match-history-status");
 const matchHistoryList = document.querySelector("#match-history-list");
+const heroDetailsDialog = document.querySelector("#hero-details-dialog");
+const heroDetailsClose = document.querySelector("#hero-details-close");
+const heroDetailsTitle = document.querySelector("#hero-details-title");
+const heroDetailsStatus = document.querySelector("#hero-details-status");
+const heroDetailsContent = document.querySelector("#hero-details-content");
+const heroMatchesButton = document.querySelector("#hero-matches-button");
+const heroDetailsImage = document.querySelector("#hero-details-image");
+const heroDetailsName = document.querySelector("#hero-details-name");
+const heroDetailsDescription = document.querySelector("#hero-details-description");
+const heroDetailsDescriptionShort = document.querySelector("#hero-details-description-short");
+ const heroMatchesDialog = document.querySelector("#hero-matches-dialog");
+ const heroMatchesClose = document.querySelector("#hero-matches-close");
+ const heroMatchesTitle = document.querySelector("#hero-matches-title");
+ const heroMatchesStatus = document.querySelector("#hero-matches-status");
+ const heroMatchesList = document.querySelector("#hero-matches-list");
+
+const playerHeroList = document.querySelector("#player-hero-list");
+const heroListCount = document.querySelector("#hero-record-count");
+const heroSortSelect = document.querySelector("#hero-sort-select");
+
+let selectedHeroId = null;
+let currentPlayerId = null;
+let currentPlayerName = "";
 const matchHeroDetailsCache = new Map();
-let matchTrendRenderVersion = 0;
 let matchHistoryRenderVersion = 0;
+let playedHeroesRenderVersion = 0;
+let heroListRequestVersion = 0;
 
 const formatNumber = value => new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 1,
@@ -66,6 +99,15 @@ function renderPlayer(player) {
     document.querySelector("#steam-id").textContent = `Steam ID: ${player.account_id}`;
     document.querySelector("#profile-updated").textContent = "Profile loaded just now";
     avatarFallback.textContent = (player.personaname || "DL").slice(0, 2).toUpperCase();
+
+    playedHeroesRenderVersion++;
+    playerHeroList.replaceChildren();
+
+    const loadingMessage = document.createElement("p");
+    loadingMessage.textContent = "Loading player's heroes...";
+    playerHeroList.append(loadingMessage);
+
+    heroListCount.textContent = "—";
 
     try {
         const avatarUrl = new URL(player.avatar);
@@ -567,10 +609,428 @@ async function loadPatchnotes() {
     }
 }
 
-loadHeroScoreboard();
-loadPatchnotes();
+function createItemCard(item) {
+    const card = document.createElement("article");
+    card.className = "item-card";
 
-searchForm.addEventListener("submit", async event => {
+    const trigger = document.createElement("button");
+    trigger.className = "item-card-trigger";
+    trigger.type = "button";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-label", `Show details for ${item.name || "Unknown item"}`);
+
+    const name = document.createElement("span");
+    name.className = "item-card-name";
+    name.textContent = item.name || "Unknown item";
+
+    if (item.image) {
+        try {
+            const imageUrl = new URL(item.image);
+            if (imageUrl.protocol === "https:" || imageUrl.protocol === "http:") {
+                const image = document.createElement("img");
+                image.className = "item-card-image";
+                image.src = imageUrl.href;
+                image.alt = "";
+                image.loading = "lazy";
+                image.onerror = () => image.remove();
+                trigger.append(image);
+            }
+        } catch {
+            // Omit images with invalid URLs.
+        }
+    }
+
+    const description = document.createElement("span");
+    description.className = "item-card-description";
+    description.textContent = itemDescriptionToText(item.description);
+
+    trigger.append(name, description);
+    trigger.addEventListener("click", () => {
+        renderItemDetails(item);
+        itemDialog.showModal();
+    });
+    card.dataset.name = (item.name || "").toLowerCase();
+    card.dataset.type = item.type || "";
+    card.dataset.slot = item.slot || "";
+    card.append(trigger);
+    return card;
+}
+
+function addItemDetail(details, label, value) {
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const description = document.createElement("dd");
+    description.textContent = value == null || value === "" ? "Not available" : String(value);
+    details.append(term, description);
+}
+
+function renderItemDetails(item) {
+    const title = document.createElement("h2");
+    title.id = "item-dialog-title";
+    title.textContent = item.name || "Unknown item";
+
+    const summary = document.createElement("div");
+    summary.className = "item-dialog-summary";
+    let hasImage = false;
+
+    if (item.image) {
+        try {
+            const imageUrl = new URL(item.image);
+            if (imageUrl.protocol === "https:" || imageUrl.protocol === "http:") {
+                const image = document.createElement("img");
+                image.className = "item-dialog-image";
+                image.src = imageUrl.href;
+                image.alt = item.name || "Item";
+                image.onerror = () => {
+                    image.remove();
+                    summary.classList.add("item-dialog-summary-no-image");
+                };
+                summary.append(image);
+                hasImage = true;
+            }
+        } catch {
+            // Omit images with invalid URLs.
+        }
+    }
+    if (!hasImage) summary.classList.add("item-dialog-summary-no-image");
+
+    const description = document.createElement("p");
+    description.className = "item-dialog-description";
+    description.textContent = itemDescriptionToText(item.description) || "No description available.";
+    summary.append(description);
+
+    const details = document.createElement("dl");
+    details.className = "item-dialog-details";
+    addItemDetail(details, "Item ID", item.id);
+    addItemDetail(details, "Cost", item.cost == null ? null : formatNumber(item.cost));
+    addItemDetail(details, "Tier", item.tier);
+    addItemDetail(details, "Slot", item.slot);
+    addItemDetail(details, "Type", item.type);
+    itemDialogContent.replaceChildren(title, summary, details);
+}
+
+itemDialogClose?.addEventListener("click", () => itemDialog.close());
+itemDialog?.addEventListener("click", event => {
+    if (event.target === itemDialog) itemDialog.close();
+});
+
+if (itemList) loadItems();
+function fillSelect(select, values) {
+    const unique = [...new Set(values.filter(Boolean))].sort();
+    unique.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.append(option);
+    });
+}
+
+async function loadItems() {
+    try {
+        const items = await fetchJson("/api/deadlock/items/type/upgrade");
+        itemList.replaceChildren(...items.map(createItemCard));
+        filterItems();
+    } catch {
+        itemsStatus.textContent = "Items couldn't load.";
+    }
+}
+
+if (heroScoreboard) loadHeroScoreboard();
+if (patchnoteList) loadPatchnotes();
+async function loadPlayedHeroes(records) {
+    const renderVersion = ++playedHeroesRenderVersion;
+
+    playerHeroList.replaceChildren();
+    heroListCount.textContent = "Loading...";
+
+    if (!Array.isArray(records) || records.length === 0) {
+        heroListCount.textContent = "0 heroes";
+        playerHeroList.textContent = "No played heroes found.";
+        return;
+    }
+
+    // Fjern eventuelle records uden et gyldigt hero ID.
+    const heroes = records.filter(hero =>
+        hero.hero_id !== null &&
+        hero.hero_id !== undefined &&
+        hero.hero_id !== ""
+    );
+
+    if (heroes.length === 0) {
+        heroListCount.textContent = "0 heroes";
+        playerHeroList.textContent = "No played heroes found.";
+        return;
+    }
+
+    heroListCount.textContent = `${heroes.length} heroes`;
+
+    // Vis en midlertidig besked, mens hero-data hentes.
+    playerHeroList.textContent = "Loading heroes...";
+
+    try {
+        const heroCards = await Promise.all(
+            heroes.map(async record => {
+                const details = record.hero_details || await fetchMatchHeroDetails(record.hero_id);
+
+                const card = document.createElement("article");
+                card.className = "played-hero-card";
+                card.style.cursor = "pointer";
+                card.tabIndex = 0;
+                card.setAttribute("role", "button");
+                card.addEventListener("click", () => {
+                    openHeroDetails(record.hero_id, details);
+                });
+                 card.addEventListener("keydown", event => {
+                     if (event.key === "Enter" || event.key === " ") {
+                         event.preventDefault();
+                         openHeroDetails(record.hero_id, details);
+                     }
+                 });
+                
+                // Hero image
+                const image = document.createElement("img");
+                image.className = "played-hero-image";
+                image.alt = details.name
+                    ? `${details.name} portrait`
+                    : "Hero portrait";
+                image.loading = "lazy";
+                image.hidden = true;
+
+                if (details.image) {
+                    try {
+                        const imageUrl = new URL(details.image);
+
+                        if (imageUrl.protocol === "https:" ||
+                            imageUrl.protocol === "http:") {
+                            image.src = imageUrl.href;
+                            image.hidden = false;
+                            image.onerror = () => image.remove();
+                        }
+                    } catch {
+                        // Hero name and match count remain visible.
+                    }
+                }
+
+                // Hero name
+                const name = document.createElement("h3");
+                name.className = "played-hero-name";
+                name.textContent =
+                    details.name || `Hero ${record.hero_id}`;
+
+
+
+
+                // Statistik baseret på det valgte sorteringsfelt
+                const sortStat = getHeroSortStat(record);
+
+                const stat = document.createElement("p");
+                stat.className = "played-hero-stat";
+
+                if (sortStat) {
+                    stat.textContent = `${sortStat.label}: ${sortStat.value}`;
+                } else {
+                    stat.hidden = true;
+                }
+
+                card.append(image, name, stat);
+
+
+                return card;
+            })
+        );
+
+        // Undgå at en gammel søgning overskriver en nyere.
+        if (renderVersion !== playedHeroesRenderVersion) return;
+
+        playerHeroList.replaceChildren(...heroCards);
+
+    } catch (error) {
+        console.error("Could not load played heroes:", error);
+
+        if (renderVersion !== playedHeroesRenderVersion) return;
+
+        heroListCount.textContent = "Unavailable";
+        playerHeroList.textContent = "Could not load this player's heroes.";
+    }
+}
+
+async function fetchPlayedHeroes(accountId = currentPlayerId) {
+    if (!accountId) return [];
+
+    const requestVersion = ++heroListRequestVersion;
+
+    const sortBy = heroSortSelect.value;
+
+    try {
+        const records = await fetchJson(
+            `/api/user/${encodeURIComponent(accountId)}/herolist?sort=${encodeURIComponent(sortBy)}`
+        );
+
+        // Undgå at en ældre forespørgsel overskriver en nyere.
+        if (
+            requestVersion !== heroListRequestVersion ||
+            accountId !== currentPlayerId
+        ) {
+            return [];
+        }
+
+        const heroes = Array.isArray(records) ? records : [];
+
+        loadPlayedHeroes(heroes);
+
+        return heroes;
+
+    } catch (error) {
+        if (requestVersion !== heroListRequestVersion) return [];
+
+        console.error("Could not fetch played heroes:", error);
+
+        heroListCount.textContent = "Unavailable";
+        playerHeroList.textContent = "Could not load this player's heroes.";
+
+        return [];
+    }
+}
+
+
+function getHeroSortStat(record) {
+    const sortKey = heroSortSelect?.value || "time_played";
+
+    const labels = {
+        time_played: "Playtime",
+        wins: "Wins",
+        matches_played: "Matches",
+        kills: "Kills",
+        deaths: "Deaths"
+    };
+
+    const rawValue = record[sortKey];
+
+    if (rawValue === null || rawValue === undefined || rawValue === "") {
+        return null;
+    }
+
+    const value = Number(rawValue);
+
+    if (!Number.isFinite(value)) {
+        return null;
+    }
+
+    // Omregn sekunder til timer
+    if (sortKey === "time_played") {
+        return {
+            key: sortKey,
+            label: labels[sortKey],
+            value: `${formatNumber((value / 3600).toFixed(1))} hours`
+        };
+    }
+
+    return {
+        key: sortKey,
+        label: labels[sortKey] || sortKey,
+        value: formatNumber(value)
+    };
+}
+
+
+async function openHeroDetails(heroId, details) {
+    selectedHeroId = heroId;
+
+    heroDetailsTitle.textContent = `${currentPlayerName}'s Hero Stats`;
+
+    heroDetailsName.textContent = details.name || `Hero ${heroId}`;
+    heroDetailsImage.src = details.image || "";
+    heroDetailsImage.alt = details.name || "Hero";
+
+    heroDetailsStatus.textContent = "Loading hero stats...";
+    heroDetailsContent.replaceChildren();
+    heroMatchesButton.disabled = true;
+
+    heroDetailsDialog.showModal();
+
+    try {
+        const stats = await fetchJson(
+            `/api/user/${encodeURIComponent(currentPlayerId)}/herolist/${encodeURIComponent(heroId)}`
+        );
+
+        const statLabels = {
+            matches_played: "Matches played",
+            wins: "Wins",
+            kills: "Kills",
+            deaths: "Deaths",
+            assists: "Assists",
+            accuracy: "Accuracy"
+        };
+
+        const winRate = stats.matches_played > 0
+            ? (stats.wins / stats.matches_played * 100).toFixed(1) + "%"
+            : "0%";
+
+        const accuracy = (Number(stats.accuracy) * 100).toFixed(1) + "%";
+
+        const displayStats = {
+            matches_played: stats.matches_played,
+            win_rate: winRate,
+            wins: stats.wins,
+            kills: stats.kills,
+            deaths: stats.deaths,
+            assists: stats.assists,
+            accuracy: accuracy,
+        };
+
+        const displayLabels = {
+            ...statLabels,
+            win_rate: "Win rate"
+        };
+
+        // Kort beskrivelse under heltens navn
+        heroDetailsDescriptionShort.textContent =
+            formatHeroDescription(stats.hero_details.description?.role) || "Hero role is not available yet";
+
+        // Uddybende beskrivelse
+        heroDetailsDescription.textContent = [
+            stats.hero_details.description?.lore,
+            stats.hero_details.description?.role,
+            stats.hero_details.description?.playstyle
+        ] .filter(Boolean)
+            .map(formatHeroDescription)
+            .join("\n ----- \n") || "Hero description is not available yet.";
+
+        Object.entries(displayStats).forEach(([key, value]) => {
+            if (value === undefined || value === null) return;
+
+            const card = document.createElement("article");
+            card.className = "hero-stat-card";
+
+            const label = document.createElement("p");
+            label.className = "hero-stat-label";
+            label.textContent = displayLabels[key] || key;
+
+            const statValue = document.createElement("p");
+            statValue.className = "hero-stat-value";
+            statValue.textContent = value;
+
+            card.append(label, statValue);
+            heroDetailsContent.append(card);
+        });
+
+        heroDetailsStatus.textContent = "";
+        heroMatchesButton.disabled = false;
+
+    } catch (error) {
+        console.error(error);
+        heroDetailsStatus.textContent = "Could not load hero stats.";
+    }
+}
+function formatHeroDescription(text) {
+    return (text || "")
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<[^>]*>/g, "")
+        .trim();
+}
+
+
+searchForm?.addEventListener("submit", async event => {
     event.preventDefault();
     const query = searchInput.value.trim();
     if (!query) return;
@@ -595,11 +1055,15 @@ searchForm.addEventListener("submit", async event => {
 
     try {
         const player = await fetchJson(playerUrl);
+        currentPlayerId = player.account_id;
+        currentPlayerName = player.personaname;
         renderPlayer(player);
         playerLoaded = true;
 
         const records = await fetchJson(`/api/user/${encodeURIComponent(player.account_id)}/hero-stats`);
         renderStats(Array.isArray(records) ? records : []);
+
+        await fetchPlayedHeroes(player.account_id);
         try {
             const matches = await fetchJson(`/api/user/${encodeURIComponent(player.account_id)}/matches`);
             renderMatchTrends(matches);
@@ -622,7 +1086,9 @@ searchForm.addEventListener("submit", async event => {
     }
 });
 
-favoriteButton.addEventListener("click", () => {
+
+
+favoriteButton?.addEventListener("click", () => {
     const accountId = favoriteButton.dataset.accountId;
     if (!accountId) return;
 
@@ -631,12 +1097,166 @@ favoriteButton.addEventListener("click", () => {
     updateFavoriteButton(accountId);
 });
 
-matchHistoryButton.addEventListener("click", () => {
+function itemDescriptionToText(html) {
+    const doc = new DOMParser().parseFromString(html || "", "text/html");
+
+    doc.querySelectorAll("svg").forEach(svg => svg.remove());
+    doc.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+
+    return doc.body.textContent
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+}
+
+function filterItems() {
+    const terms = document.querySelector("#item-search").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const slot = itemSlot.value;
+
+    let visible = 0;
+    itemList.querySelectorAll(".item-card").forEach(card => {
+        const matchesName = terms.every(term => card.dataset.name.includes(term));
+        const matchesSlot = !slot || card.dataset.slot === slot;
+
+        card.hidden = !(matchesName && matchesSlot);
+        if (!card.hidden) visible++;
+    });
+
+    itemsStatus.textContent = `${visible} items`;
+}
+
+document.querySelector("#item-search")?.addEventListener("input", filterItems);
+itemSlot?.addEventListener("change", filterItems);
+matchHistoryButton?.addEventListener("click", () => {
     if (!matchHistoryButton.disabled) matchHistoryDialog.showModal();
 });
 
-matchHistoryClose.addEventListener("click", () => matchHistoryDialog.close());
+matchHistoryClose?.addEventListener("click", () => matchHistoryDialog.close());
 
-matchHistoryDialog.addEventListener("click", event => {
+matchHistoryDialog?.addEventListener("click", event => {
     if (event.target === matchHistoryDialog) matchHistoryDialog.close();
+});
+
+heroMatchesButton?.addEventListener("click", async () => {
+    if (!selectedHeroId || !currentPlayerId) return;
+
+    heroMatchesButton.disabled = true;
+
+    // Åbn den separate match-modal
+    heroMatchesDialog.showModal();
+
+    heroMatchesTitle.textContent =
+        `${heroDetailsName.textContent} - Match History`;
+
+    heroMatchesStatus.textContent = "Loading hero matches...";
+    heroMatchesList.replaceChildren();
+
+    try {
+        const matches = await fetchJson(
+            `/api/user/${encodeURIComponent(currentPlayerId)}/herolist/${encodeURIComponent(selectedHeroId)}/matches`
+        );
+
+        if (!Array.isArray(matches)) {
+            throw new Error("Unexpected hero matches response.");
+        }
+
+        // Brug samme sammenligningsfunktion som almindelig match history
+        const history = window.DeadlockMatchTrends.compareHistory(matches);
+
+        heroMatchesList.replaceChildren(
+            ...history.map(createMatchHistoryItem)
+        );
+
+        heroMatchesStatus.textContent = history.length
+            ? `Showing ${history.length} matches with this hero, newest first.`
+            : "No matches found for this hero.";
+
+        // Hent navne og billeder til heltene i kampene
+        const heroIds = [...new Set(
+            history
+                .map(entry => entry.match.hero_id)
+                .filter(id => id !== null && id !== undefined && id !== "")
+        )];
+
+        const heroDetails = await Promise.all(
+            heroIds.map(async id => [
+                String(id),
+                await fetchMatchHeroDetails(id)
+            ])
+        );
+
+        const detailsById = new Map(heroDetails);
+
+        // Opdater heltenes navne
+        heroMatchesList
+            .querySelectorAll(".match-history-hero[data-hero-id]")
+            .forEach(element => {
+                const name = detailsById.get(element.dataset.heroId)?.name;
+
+                if (name) {
+                    element.textContent = name;
+                }
+            });
+
+        // Opdater heltenes billeder
+        heroMatchesList
+            .querySelectorAll(".match-history-hero-image[data-hero-id]")
+            .forEach(element => {
+                const hero = detailsById.get(element.dataset.heroId);
+
+                if (!hero?.image) return;
+
+                try {
+                    const imageUrl = new URL(hero.image);
+
+                    if (imageUrl.protocol !== "https:") return;
+
+                    element.src = imageUrl.href;
+                    element.alt = hero.name
+                        ? `${hero.name} portrait`
+                        : "Hero portrait";
+
+                    element.hidden = false;
+                    element.onerror = () => element.remove();
+                } catch {
+                    // Heroens navn vises stadig, selvom billedet mangler.
+                }
+            });
+
+    } catch (error) {
+        console.error("Could not load hero matches:", error);
+
+        heroMatchesStatus.textContent =
+            "Could not load matches for this hero.";
+
+    } finally {
+        heroMatchesButton.disabled = false;
+    }
+});
+
+heroDetailsClose?.addEventListener("click", () => {
+    heroDetailsDialog.close();
+});
+
+heroMatchesClose?.addEventListener("click", () => {
+    heroMatchesDialog.close();
+});
+
+heroMatchesDialog?.addEventListener("click", event => {
+    if (event.target === heroMatchesDialog) {
+        heroMatchesDialog.close();
+    }
+});
+
+heroSortSelect?.addEventListener("change", async () => {
+    if (!currentPlayerId) return;
+
+    try {
+        await fetchPlayedHeroes(currentPlayerId);
+    } catch (error) {
+        console.error("Could not sort played heroes:", error);
+
+        heroListCount.textContent = "Unavailable";
+        playerHeroList.textContent = "Could not sort this player's heroes.";
+    }
 });

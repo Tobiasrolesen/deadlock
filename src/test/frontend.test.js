@@ -90,6 +90,9 @@ test('profile overview displays KDA ratio and average K/D/A per match', () => {
         setAttribute() {},
     });
     const document = {
+        getElementById(id) {
+            return this.querySelector(`#${id}`);
+        },
         querySelector(selector) {
             if (!elements.has(selector)) elements.set(selector, createElement());
             return elements.get(selector);
