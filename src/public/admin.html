@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Admin-siden skal ikke vises i søgemaskiner -->
+    <meta name="robots" content="noindex">
+    <title>Admin — Afterhours Deadlock Tracker</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/admin.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="Afterhours Deadlock Tracker home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-copy"><strong>AFTERHOURS</strong><small>DEADLOCK TRACKER</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Overview</a>
+        <a class="nav-link" href="/#popular-heroes">Hero trends</a>
+        <a class="nav-link" href="/#player-stats">Player stats</a>
+        <a class="nav-link" href="/#updates">Updates</a>
+        <a class="nav-link" href="/items">Items</a>
+        <a class="nav-link" href="/map">Guides</a>
+    </nav>
+</header>
+
+<main class="page-shell">
+    <section class="panel admin-panel" aria-labelledby="admin-title">
+        <p class="eyebrow">ADMIN</p>
+        <h1 id="admin-title">Admin login</h1>
+
+        <!-- Vises når admin ikke er logget ind. method="post" så passwordet aldrig havner i URL'en -->
+        <form class="admin-form" id="admin-login" method="post">
+            <label for="admin-username">Username</label>
+            <input id="admin-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="30">
+
+            <label for="admin-password">Password</label>
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72">
+
+            <button class="history-button" type="submit">Log in</button>
+        </form>
+
+        <!-- Vises når admin er logget ind -->
+        <div class="admin-form" id="admin-logged-in" hidden>
+            <p id="admin-welcome"></p>
+            <button class="history-button" id="admin-logout" type="button">Log out</button>
+        </div>
+
+        <p class="status-message" id="admin-status" role="status" aria-live="polite"></p>
+    </section>
+</main>
+</body>
+</html>

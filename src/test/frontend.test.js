@@ -237,3 +237,18 @@ test('match duration is formatted into readable minutes and seconds', () => {
     expect(formatMatchDuration(3600)).toBe('1h');
     expect(formatMatchDuration(null)).toBe('—');
 });
+
+//Admin-siden nås ved at skrive /admin i URL'en
+test('GET /admin serves the admin login page and its script', async () => {
+    const page = await request(app).get('/admin');
+
+    expect(page.status).toBe(200);
+    expect(page.text).toContain('<meta name="robots" content="noindex">');
+    expect(page.text).toContain('id="admin-login" method="post"');
+    expect(page.text).toContain('type="password"');
+    expect(page.text).toContain('id="admin-logout"');
+
+    const adminScript = await request(app).get('/admin.js');
+    expect(adminScript.status).toBe(200);
+    expect(adminScript.text).toContain('/api/admin/login');
+});
