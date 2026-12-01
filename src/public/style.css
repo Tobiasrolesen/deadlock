@@ -2994,3 +2994,50 @@ a {
         min-width: 0;
     }
 }
+
+/* ----- Admin ----- */
+
+.admin-panel {
+    width: min(100%, 380px);
+    margin: 48px auto;
+}
+
+.admin-panel h1 {
+    margin: 0 0 18px;
+    font-size: 22px;
+}
+
+.admin-form {
+    display: grid;
+    gap: 8px;
+}
+
+.admin-form p {
+    margin: 0;
+}
+
+.admin-form label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.admin-form input {
+    min-height: 43px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    background: var(--surface-raised);
+}
+
+.admin-form input:focus {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+}
+
+.admin-form button {
+    margin-top: 10px;
+}
