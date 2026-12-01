@@ -106,8 +106,8 @@ playerSearchForm.addEventListener("submit", async event => {
         const name = playerSearchForm.player.value.trim();
         const response = await fetch(`/api/user/search/${encodeURIComponent(name)}`);
         if (!response.ok) {
-            //404 betyder også at spilleren allerede er blokeret
-            showStatus("No player found (or the player is already blocked).", "error");
+            //403 betyder at spilleren allerede er blokeret
+            showStatus(response.status === 403 ? "This player is already blocked." : "No player found.", "error");
             return;
         }
         foundPlayer = await response.json();

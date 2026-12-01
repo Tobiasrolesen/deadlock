@@ -43,11 +43,14 @@ export async function getUserById(req, res) {
 
 export async function getUserByName(req, res){
     const user = await userService.getUserByName(req.params.name);
-    //Blokerede spillere får samme svar som spillere der ikke findes
-    if (!user || await blockedService.isBlocked(user.account_id)){
+    if (!user){
         return res.status(404).send({
             message: "User Not Found",
         });
+    }
+    //Blokerede spillere får en besked om at de er bannet
+    if (await blockedService.isBlocked(user.account_id)){
+        return res.status(403).json({ message: blockedService.BANNED_MESSAGE });
     }
     return res.status(200).json(user);
 }

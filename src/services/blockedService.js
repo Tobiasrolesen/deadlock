@@ -1,5 +1,8 @@
 import * as blockedRepository from "../repository/blockedRepository.js";
 
+//Beskeden der vises når man søger på en blokeret spiller
+export const BANNED_MESSAGE = "This player is banned. Contact an administrator if you believe this is a mistake.";
+
 //Steam64-ID = account-ID + dette tal. Det er BigInt (n), fordi Steam64-ID'er er for store til almindelige tal
 const STEAM64_OFFSET = 76561197960265728n;
 

@@ -62,21 +62,23 @@ test('Admin kan blokere en spiller med Steam64-ID', async () => {
     expect(list.body.some(player => player.account_id === accountId)).toBe(true);
 });
 
+const bannedMessage = "This player is banned. Contact an administrator if you believe this is a mistake.";
+
 test('Blokeret spiller vises ikke med hverken account-ID eller Steam64-ID', async () => {
     const byAccountId = await request(app).get(`/api/user/${accountId}`);
     const bySteam64Id = await request(app).get(`/api/user/${steam64Id}`);
     const matches = await request(app).get(`/api/user/${accountId}/matches`);
 
-    expect(byAccountId.status).toBe(404);
-    expect(bySteam64Id.status).toBe(404);
-    expect(matches.status).toBe(404);
-    expect(byAccountId.body.message).toBe("User Not Found");
+    expect(byAccountId.status).toBe(403);
+    expect(bySteam64Id.status).toBe(403);
+    expect(matches.status).toBe(403);
+    expect(byAccountId.body.message).toBe(bannedMessage);
 });
 
-test('Blokeret spiller vises ikke når man søger på navn', async () => {
+test('Blokeret spiller viser ban-besked når man søger på navn', async () => {
     const response = await request(app).get(`/api/user/search/${playerName}`);
-    expect(response.status).toBe(404);
-    expect(response.body.message).toBe("User Not Found");
+    expect(response.status).toBe(403);
+    expect(response.body.message).toBe(bannedMessage);
 });
 
 test('Admin kan fjerne blokeringen igen', async () => {
