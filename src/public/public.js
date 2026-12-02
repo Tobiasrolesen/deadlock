@@ -591,7 +591,7 @@ async function loadHeroScoreboard() {
         }));
 
         heroScoreboard.replaceChildren(...cards);
-        heroScoreboardStatus.textContent = "Top heroes by matches in normal games. Popularity does not indicate win rate.";
+        heroScoreboardStatus.textContent = "Popular picks in normal matches, ranked by matches played. Popularity does not indicate win rate.";
     } catch {
         heroScoreboardStatus.textContent = "Global hero stats are temporarily unavailable.";
     }
