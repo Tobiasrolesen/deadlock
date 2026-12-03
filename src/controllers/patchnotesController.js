@@ -5,7 +5,7 @@ export async function getPatchnotes(req, res, next) {
         const patchnotes = await patchnotesService.getPatchnotes();
         res.status(200).json(patchnotes);
     } catch (err){
-        next();
+        next(err);
     }
 }
 
