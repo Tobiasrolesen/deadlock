@@ -318,3 +318,10 @@ test('GET /api/user/id/herolist returns 400 for invalid sort', async () => {
 });
 
 
+
+//API'et svarer 400 på et ID der ikke kan findes. Det skal stadig give "User Not Found"
+test('GET /api/user/id returns 404 for none existing id', async () => {
+    const response = await request(app).get('/api/user/99999999999999999');
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe("User Not Found");
+});

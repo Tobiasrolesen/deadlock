@@ -17,7 +17,12 @@ export async function getUserById(user_id) {
             avatar: data.avatar,
         };
     } catch (err) {
-        console.log(err);
+        //400 og 404 betyder at spilleren ikke findes
+        if (err.response?.status === 400 || err.response?.status === 404) return null;
+
+        const error = new Error("Player search service unavailable", { cause: err });
+        error.status = 503;
+        throw error;
     }
 }
 
@@ -67,7 +72,12 @@ export async function getUserByName(personaname){
             avatar: data.avatar,
         };
     } catch (err){
-        console.log(err);
+        //400 og 404 betyder at spilleren ikke findes
+        if (err.response?.status === 400 || err.response?.status === 404) return null;
+
+        const error = new Error("Player search service unavailable", { cause: err });
+        error.status = 503;
+        throw error;
     }
 }
 
