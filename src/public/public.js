@@ -98,7 +98,6 @@ function resetStats() {
 function renderPlayer(player) {
     document.querySelector("#page-title").textContent = player.personaname || "Unknown player";
     document.querySelector("#steam-id").textContent = `Steam ID: ${player.account_id}`;
-    document.querySelector("#profile-updated").textContent = "Profile loaded just now";
     avatarFallback.textContent = (player.personaname || "DL").slice(0, 2).toUpperCase();
 
     playedHeroesRenderVersion++;
@@ -133,10 +132,10 @@ function renderPlayer(player) {
     favoriteButton.hidden = false;
     updateFavoriteButton(player.account_id);
     resetStats();
-    showTrendMessage("Loading recent match history…");
+    showTrendMessage("");
     matchHistoryButton.disabled = true;
     matchHistoryButton.textContent = "Loading match history…";
-    matchHistoryStatus.textContent = "Loading this player's match history…";
+    matchHistoryStatus.textContent = "";
     matchHistoryList.replaceChildren();
     profileContent.hidden = false;
     profileContent.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -591,7 +590,7 @@ async function loadHeroScoreboard() {
         }));
 
         heroScoreboard.replaceChildren(...cards);
-        heroScoreboardStatus.textContent = "Popular picks in normal matches, ranked by matches played. Popularity does not indicate win rate.";
+        heroScoreboardStatus.textContent = "";
     } catch {
         heroScoreboardStatus.textContent = "Global hero stats are temporarily unavailable.";
     }
@@ -603,10 +602,10 @@ async function loadPatchnotes() {
         const latestPatchnotes = Array.isArray(patchnotes) ? patchnotes.slice(0, 3) : [];
         patchnoteList.replaceChildren(...latestPatchnotes.map(createPatchnoteCard));
         patchnotesStatus.textContent = latestPatchnotes.length
-            ? "Latest updates from the Deadlock API."
+            ? ""
             : "No patch notes are available right now.";
     } catch {
-        patchnotesStatus.textContent = "Patch notes are temporarily unavailable. Player search is still available.";
+        patchnotesStatus.textContent = "Patch notes are temporarily unavailable.";
     }
 }
 
@@ -1038,7 +1037,6 @@ searchForm?.addEventListener("submit", async event => {
 
     document.querySelector("#page-title").textContent = "Find a player profile";
     document.querySelector("#steam-id").textContent = "Search by player name or Steam ID to get started.";
-    document.querySelector("#profile-updated").textContent = "Powered by Deadlock API data";
     playerAvatar.hidden = true;
     avatarFallback.hidden = false;
     avatarFallback.textContent = "DL";
@@ -1074,7 +1072,7 @@ searchForm?.addEventListener("submit", async event => {
             matchHistoryButton.textContent = "Match history unavailable";
             matchHistoryStatus.textContent = "Match history could not be loaded. Please try searching again later.";
         }
-        showStatus("Player stats loaded successfully.", "success");
+        showStatus("");
     } catch (error) {
         const message = error.message === "User Not Found"
             ? "No player was found. Check the name or Steam ID and try again."
