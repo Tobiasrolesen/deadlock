@@ -54,3 +54,23 @@ test('Get items by id', async () => {
     expect(item).toBeInstanceOf(Object);
     expect(item).toHaveProperty('id', 2521299219);
 });
+
+// ----- Validering af input -----
+
+test('GET /api/deadlock/items/id returns 400 for invalid id', async () => {
+    const response = await request(app).get('/api/deadlock/items/abc');
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Item ID must be a number with 1-10 digits");
+});
+
+test('GET /api/deadlock/items/hero/id returns 400 for invalid hero id', async () => {
+    const response = await request(app).get('/api/deadlock/items/hero/abc');
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Hero ID must be a number with 1-10 digits");
+});
+
+test('GET /api/deadlock/items/slot/slot_type returns 400 for invalid slot', async () => {
+    const response = await request(app).get('/api/deadlock/items/slot/banana');
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Slot must be weapon, spirit or vitality");
+});
