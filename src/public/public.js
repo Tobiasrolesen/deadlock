@@ -2,7 +2,6 @@ const searchForm = document.querySelector("#player-search");
 const searchInput = document.querySelector("#player-query");
 const searchButton = searchForm?.querySelector("button[type='submit']");
 const profileContent = document.querySelector("#profile-content");
-const favoriteButton = document.querySelector("#favorite-button");
 const playerAvatar = document.querySelector("#player-avatar");
 const avatarFallback = document.querySelector("#avatar-fallback");
 const patchnoteList = document.querySelector("#patchnote-list");
@@ -78,12 +77,6 @@ function setProgress(selector, value, max = 100) {
     }
 }
 
-function updateFavoriteButton(accountId) {
-    const isFavorite = localStorage.getItem(`deadlock-favorite-${accountId}`) === "true";
-    favoriteButton.setAttribute("aria-pressed", String(isFavorite));
-    favoriteButton.innerHTML = `<span aria-hidden="true">${isFavorite ? "★" : "☆"}</span> ${isFavorite ? "Added to favorites" : "Add to favorites"}`;
-}
-
 function resetStats() {
     [
         "#win-rate", "#kda-ratio", "#average-kda", "#matches-played", "#damage-per-minute",
@@ -128,9 +121,6 @@ function renderPlayer(player) {
         avatarFallback.hidden = false;
     }
 
-    favoriteButton.dataset.accountId = player.account_id;
-    favoriteButton.hidden = false;
-    updateFavoriteButton(player.account_id);
     resetStats();
     showTrendMessage("");
     matchHistoryButton.disabled = true;
@@ -1040,7 +1030,6 @@ searchForm?.addEventListener("submit", async event => {
     playerAvatar.hidden = true;
     avatarFallback.hidden = false;
     avatarFallback.textContent = "DL";
-    favoriteButton.hidden = true;
     profileContent.hidden = true;
 
     const isSteamId = /^\d+$/.test(query);
@@ -1086,15 +1075,6 @@ searchForm?.addEventListener("submit", async event => {
 });
 
 
-
-favoriteButton?.addEventListener("click", () => {
-    const accountId = favoriteButton.dataset.accountId;
-    if (!accountId) return;
-
-    const isFavorite = favoriteButton.getAttribute("aria-pressed") === "true";
-    localStorage.setItem(`deadlock-favorite-${accountId}`, String(!isFavorite));
-    updateFavoriteButton(accountId);
-});
 
 function itemDescriptionToText(html) {
     const doc = new DOMParser().parseFromString(html || "", "text/html");
