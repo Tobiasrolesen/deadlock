@@ -186,6 +186,11 @@ loginForm.addEventListener("submit", async event => {
             body: JSON.stringify({ username: username, password: loginForm.password.value }),
         });
         if (!response.ok) {
+            //429 betyder for mange forkerte forsøg
+            if (response.status === 429) {
+                showStatus("Too many login attempts. Try again later.", "error");
+                return;
+            }
             //503 betyder at serveren/databasen er nede, alt andet er et forkert login
             showStatus(response.status === 503 ? "Login is temporarily unavailable." : "Wrong username or password.", "error");
             return;

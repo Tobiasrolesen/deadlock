@@ -26,7 +26,7 @@ test('POST /api/admin/login returnerer et token ved korrekt login', async () => 
 });
 
 test('POST /api/admin/login afviser forkert password', async () => {
-    const response = await request(app).post('/api/admin/login').send({ username, password: "forkertpassword" });
+    const response = await request(app).post('/api/admin/login').send({ username, password: "wrongpassword" });
     expect(response.status).toBe(401);
     expect(response.body.message).toBe("Wrong username or password");
 });
@@ -78,5 +78,18 @@ test('POST /api/admin/logout gør tokenet ugyldigt', async () => {
     expect(logout.status).toBe(200);
 
     const response = await request(app).get('/api/admin/me').set('Authorization', `Bearer ${token}`);
+    expect(response.status).toBe(401);
+});
+
+// ----- Begrænsning af login-forsøg -----
+
+test('Korrekt login nulstiller antallet af forkerte forsøg', async () => {
+    for (let i = 0; i < 2; i++) {
+        await request(app).post('/api/admin/login').send({ username, password: "wrongpassword" });
+    }
+    const login = await request(app).post('/api/admin/login').send({ username, password });
+    expect(login.status).toBe(200);
+
+    const response = await request(app).post('/api/admin/login').send({ username, password: "wrongpassword" });
     expect(response.status).toBe(401);
 });
