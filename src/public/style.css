@@ -151,8 +151,7 @@ a {
     font-weight: 750;
 }
 
-.search-form button:hover,
-.favorite-button:hover {
+.search-form button:hover {
     background: #89e2a5;
 }
 
@@ -203,8 +202,7 @@ a {
     pointer-events: none;
 }
 
-.banner-copy,
-.favorite-button {
+.banner-copy {
     position: relative;
     z-index: 1;
 }
@@ -284,29 +282,6 @@ a {
     background: #153b29;
     font-size: 10px;
     font-weight: 650;
-}
-
-.favorite-button {
-    min-height: 41px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 8px;
-    color: #082014;
-    background: var(--green);
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 750;
-    transition: background-color 160ms ease;
-}
-
-.favorite-button span {
-    margin-right: 5px;
-    font-size: 15px;
-}
-
-.favorite-button[aria-pressed="true"] {
-    color: var(--green);
-    background: var(--green-dark);
 }
 
 .status-message {
@@ -667,10 +642,6 @@ a {
         flex-direction: column;
         gap: 7px;
         margin-top: 11px;
-    }
-
-    .favorite-button {
-        width: 100%;
     }
 
     .empty-state {
