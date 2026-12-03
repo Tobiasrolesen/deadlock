@@ -5,7 +5,7 @@ export async function getAllItems(req, res, next) {
         const items = await itemService.getAllItems();
         res.status(200).json(items);
     } catch (err){
-        next();
+        next(err);
     }
 }
 
@@ -14,7 +14,7 @@ export async function getItemByHeroId(req, res, next) {
         const items = await itemService.getItemByHeroId(req.params.id);
         res.status(200).json(items);
     } catch (err){
-        next();
+        next(err);
     }
 }
 
@@ -24,7 +24,7 @@ export async function getItemBySlotType(req, res, next) {
         const items = await itemService.getItemBySlotType(slot_type);
         res.status(200).json(items);
     } catch (err){
-        next();
+        next(err);
     }
 }
 
@@ -34,7 +34,7 @@ export async function getItemByType(req, res, next) {
         const items = await itemService.getItemByType(type);
         res.status(200).json(items);
     } catch (err){
-        next();
+        next(err);
     }
 }
 
@@ -43,6 +43,6 @@ export async function getItemById(req, res, next) {
         const item = await itemService.getItemById(req.params.id);
         res.status(200).json(item);
     } catch (err){
-        next();
+        next(err);
     }
 }
