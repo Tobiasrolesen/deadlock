@@ -1069,6 +1069,11 @@ searchForm?.addEventListener("submit", async event => {
                 ? "Player found, but no hero statistics are available yet."
                 : error.message;
         showStatus(message, "error");
+        //Spilleren er fundet, men stats mangler. Ellers bliver felterne ved med at vise "Loading..."
+        if (playerLoaded) {
+            playerHeroList.textContent = "No heroes available.";
+            matchHistoryButton.textContent = "Match history unavailable";
+        }
     } finally {
         searchButton.disabled = false;
     }
