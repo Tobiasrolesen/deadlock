@@ -28,14 +28,14 @@ test('POST /api/admin/login returnerer et token ved korrekt login', async () => 
 test('POST /api/admin/login afviser forkert password', async () => {
     const response = await request(app).post('/api/admin/login').send({ username, password: "forkertpassword" });
     expect(response.status).toBe(401);
-    expect(response.body.message).toBe("Forkert brugernavn eller password");
+    expect(response.body.message).toBe("Wrong username or password");
 });
 
 //Samme besked som ved forkert password, så man ikke kan gætte brugernavne
 test('POST /api/admin/login afviser ukendt brugernavn med samme besked', async () => {
     const response = await request(app).post('/api/admin/login').send({ username: "findesikke", password });
     expect(response.status).toBe(401);
-    expect(response.body.message).toBe("Forkert brugernavn eller password");
+    expect(response.body.message).toBe("Wrong username or password");
 });
 
 test('POST /api/admin/login afviser tom body', async () => {
