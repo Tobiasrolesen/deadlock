@@ -11,10 +11,6 @@ export async function getHeroes(req, res) {
 
 export async function getBuilds(req, res) {
     const heroId = req.params.heroId;
-    if (!/^\d+$/.test(heroId) || !Number.isSafeInteger(Number(heroId)) || Number(heroId) > 4294967295) {
-        return res.status(400).json({ message: 'Hero ID must be a valid numeric ID' });
-    }
-
     try {
         return res.json(await buildsService.getBuilds(Number(heroId)));
     } catch (error) {
