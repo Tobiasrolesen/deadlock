@@ -2726,10 +2726,52 @@ a {
     }
 }
 
+/* Burgermenu: en checkbox der kun vises på mobil. Menuen er åben, når den er slået til */
+.menu-toggle {
+    display: none;
+}
+
 @media (max-width: 640px) {
     .main-nav {
         flex-wrap: wrap;
         justify-content: flex-start;
+    }
+
+    .menu-toggle {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        margin: 0;
+        place-items: center;
+        appearance: none;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--green);
+        background: var(--surface-raised);
+        font-size: 22px;
+        cursor: pointer;
+    }
+
+    .menu-toggle::before {
+        content: "☰";
+    }
+
+    .menu-toggle:checked::before {
+        content: "×";
+    }
+
+    .menu-toggle:not(:checked) ~ .main-nav {
+        display: none;
+    }
+
+    .menu-toggle:checked ~ .main-nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .menu-toggle:checked ~ .main-nav .nav-link {
+        padding: 13px 10px;
+        font-size: 14px;
     }
 }
 
