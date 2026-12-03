@@ -49,3 +49,9 @@ test('GET /api/heroes/:1 returnerer navnet Infernus', async () => {
     expect(response.status).toBe(200);
     expect(response.body.name).toBe('Infernus');
 });
+
+test('GET /api/heroes/:id returns 400 for too long id', async () => {
+    const response = await request(app).get('/api/heroes/12345678901');
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Hero ID must be a number with 1-10 digits");
+});
