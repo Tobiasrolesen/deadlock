@@ -291,4 +291,30 @@ test('GET /api/user/id times out after 5000 ms', async () => {
     expect(Date.now() - start).toBeLessThan(5500); //5000 ms timeout + lidt tid til resten af kaldet
 }, 10000);
 
+// ----- Validering af input -----
+
+test('GET /api/user/id returns 400 for invalid id', async () => {
+    const response = await request(app).get('/api/user/abc');
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("User ID must be a number with 1-17 digits");
+});
+
+test('GET /api/user/id/herolist/heroId returns 400 for invalid hero id', async () => {
+    const response = await request(app).get('/api/user/240091069/herolist/abc');
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Hero ID must be a number with 1-10 digits");
+});
+
+test('GET /api/user/search/name returns 400 for empty name', async () => {
+    const response = await request(app).get('/api/user/search/%20');
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Player name must be 1-64 characters");
+});
+
+test('GET /api/user/id/herolist returns 400 for invalid sort', async () => {
+    const response = await request(app).get('/api/user/240091069/herolist?sort=banana');
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Invalid sort option");
+});
+
 
