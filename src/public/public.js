@@ -50,6 +50,7 @@ const matchHeroDetailsCache = new Map();
 let matchHistoryRenderVersion = 0;
 let playedHeroesRenderVersion = 0;
 let heroListRequestVersion = 0;
+let heroDetailsRenderVersion = 0;
 const MAX_HERO_MATCHES = 5;
 
 const formatNumber = value => new Intl.NumberFormat("en-US", {
@@ -925,6 +926,7 @@ function getHeroSortStat(record) {
 
 async function openHeroDetails(heroId, details) {
     selectedHeroId = heroId;
+    const renderVersion = ++heroDetailsRenderVersion;
 
     heroDetailsTitle.textContent = `${currentPlayerName}'s Hero Stats`;
 
@@ -934,6 +936,8 @@ async function openHeroDetails(heroId, details) {
 
     heroDetailsStatus.textContent = "Loading hero stats...";
     heroDetailsContent.replaceChildren();
+    heroDetailsDescriptionShort.textContent = "";
+    heroDetailsDescription.textContent = "";
     heroMatchesButton.disabled = true;
 
     heroDetailsDialog.showModal();
@@ -942,6 +946,9 @@ async function openHeroDetails(heroId, details) {
         const stats = await fetchJson(
             `/api/user/${encodeURIComponent(currentPlayerId)}/herolist/${encodeURIComponent(heroId)}`
         );
+
+        // Undgå at en gammel helt blandes med en nyere.
+        if (renderVersion !== heroDetailsRenderVersion) return;
 
         const statLabels = {
             matches_played: "Matches played",
@@ -1009,6 +1016,7 @@ async function openHeroDetails(heroId, details) {
 
     } catch (error) {
         console.error(error);
+        if (renderVersion !== heroDetailsRenderVersion) return;
         heroDetailsStatus.textContent = "Could not load hero stats.";
     }
 }
