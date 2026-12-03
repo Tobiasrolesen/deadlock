@@ -87,7 +87,8 @@ export async function getMatchHistoryByUserId(user_id){
             `https://api.deadlock-api.com/v1/players/${encodeURIComponent(user_id)}/match-history`,
             {timeout: 5000}
         )
-        const data = response.data
+        //Kun unranked (1) og ranked (4), ligesom hero-stats. Ellers tælles fx kampe mod bots med
+        const data = response.data?.filter(match => [1, 4].includes(match.match_mode))
         if (!data || data.length === 0) return null;
 
         return data.map(data => ({
