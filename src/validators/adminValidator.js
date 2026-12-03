@@ -34,7 +34,8 @@ export function validateBlockPlayer(req, res, next) {
 
 //Tjekker ID'et på spilleren der skal fjernes fra blokering
 export function validateUnblockPlayer(req, res, next) {
-    if (!/^\d{1,17}$/.test(req.params.id)) {
+    const { error } = blockSchema.extract("account_id").validate(req.params.id);
+    if (error) {
         return res.status(400).json({ message: "User ID must be a number with 1-17 digits" });
     }
     next();
