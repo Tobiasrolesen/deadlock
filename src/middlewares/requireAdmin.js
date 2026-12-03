@@ -6,7 +6,7 @@ export function requireAdmin(req, res, next) {
     const username = adminService.getAdminByToken(token);
 
     if (!username) {
-        return res.status(401).json({ message: "Du skal være logget ind som admin" });
+        return res.status(401).json({ message: "You must be logged in as admin" });
     }
 
     //Gemmes på requesten, så controlleren ved hvem der er logget ind

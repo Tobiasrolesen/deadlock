@@ -96,3 +96,10 @@ test('DELETE /api/admin/blocked/:id giver 404 hvis spilleren ikke er blokeret', 
         .set('Authorization', `Bearer ${token}`);
     expect(response.status).toBe(404);
 });
+
+test('DELETE /api/admin/blocked/:id afviser ID der ikke er tal', async () => {
+    const response = await request(app).delete('/api/admin/blocked/abc')
+        .set('Authorization', `Bearer ${token}`);
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("User ID must be a number with 1-17 digits");
+});

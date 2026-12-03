@@ -1,31 +1,24 @@
 import * as adminService from "../services/adminService.js";
 import * as blockedService from "../services/blockedService.js";
-import { loginSchema, blockSchema } from "../validators/adminValidator.js";
 
 export async function login(req, res) {
-    //Body valideres med Joi før vi rører databasen
-    const { error, value } = loginSchema.validate(req.body);
-    if (error) {
-        return res.status(400).json({ message: error.details[0].message });
-    }
-
     try {
-        const token = await adminService.login(value.username, value.password);
+        const token = await adminService.login(req.body.username, req.body.password);
         if (!token) {
             //Samme besked uanset om brugernavn eller password er forkert
-            return res.status(401).json({ message: "Forkert brugernavn eller password" });
+            return res.status(401).json({ message: "Wrong username or password" });
         }
         return res.status(200).json({ token: token });
     } catch (err) {
         console.log(err);
-        return res.status(503).json({ message: "Login er midlertidigt utilgængeligt" });
+        return res.status(503).json({ message: "Login is temporarily unavailable" });
     }
 }
 
 //requireAdmin har allerede tjekket tokenet, så her skal det bare slettes
 export function logout(req, res) {
     adminService.logout(req.admin.token);
-    return res.status(200).json({ message: "Du er logget ud" });
+    return res.status(200).json({ message: "You are logged out" });
 }
 
 //Viser hvem der er logget ind. Bruges af frontend til at tjekke om tokenet stadig er gyldigt
@@ -41,38 +34,29 @@ export async function getBlockedPlayers(req, res) {
         return res.status(200).json(players);
     } catch (err) {
         console.log(err);
-        return res.status(503).json({ message: "Blokerede spillere er midlertidigt utilgængelige" });
+        return res.status(503).json({ message: "Blocked players are temporarily unavailable" });
     }
 }
 
 export async function blockPlayer(req, res) {
-    const { error, value } = blockSchema.validate(req.body);
-    if (error) {
-        return res.status(400).json({ message: error.details[0].message });
-    }
-
     try {
-        await blockedService.blockPlayer(value.account_id, value.personaname);
-        return res.status(201).json({ message: "Spilleren er blokeret" });
+        await blockedService.blockPlayer(req.body.account_id, req.body.personaname);
+        return res.status(201).json({ message: "Player blocked" });
     } catch (err) {
         console.log(err);
-        return res.status(503).json({ message: "Spilleren kunne ikke blokeres lige nu" });
+        return res.status(503).json({ message: "Could not block the player" });
     }
 }
 
 export async function unblockPlayer(req, res) {
-    if (!/^\d{1,17}$/.test(req.params.id)) {
-        return res.status(400).json({ message: "ID må kun indeholde tal" });
-    }
-
     try {
         const removed = await blockedService.unblockPlayer(req.params.id);
         if (!removed) {
-            return res.status(404).json({ message: "Spilleren er ikke blokeret" });
+            return res.status(404).json({ message: "Player is not blocked" });
         }
-        return res.status(200).json({ message: "Blokeringen er fjernet" });
+        return res.status(200).json({ message: "Player unblocked" });
     } catch (err) {
         console.log(err);
-        return res.status(503).json({ message: "Blokeringen kunne ikke fjernes lige nu" });
+        return res.status(503).json({ message: "Could not unblock the player" });
     }
 }
