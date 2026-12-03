@@ -106,6 +106,11 @@ playerSearchForm.addEventListener("submit", async event => {
         const name = playerSearchForm.player.value.trim();
         const response = await fetch(`/api/user/search/${encodeURIComponent(name)}`);
         if (!response.ok) {
+            //503 betyder at Deadlock API'et ikke svarer
+            if (response.status === 503) {
+                showStatus("Player search is temporarily unavailable.", "error");
+                return;
+            }
             //403 betyder at spilleren allerede er blokeret
             showStatus(response.status === 403 ? "This player is already blocked." : "No player found.", "error");
             return;
