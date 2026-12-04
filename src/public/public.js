@@ -168,7 +168,6 @@ function renderStats(records) {
     document.querySelector("#win-rate").textContent = `${formatNumber(winRate)}%`;
     document.querySelector("#kda-ratio").textContent = kdaRatio;
     document.querySelector("#average-kda").textContent = averageKda;
-    document.querySelector("#matches-played").textContent = formatNumber(totals.matches);
     document.querySelector("#damage-per-minute").textContent = damagePerMinute === null ? "—" : formatNumber(damagePerMinute);
     document.querySelector("#total-wins").textContent = formatNumber(totals.wins);
     document.querySelector("#total-kills").textContent = formatNumber(totals.kills);
@@ -416,6 +415,7 @@ function renderMatchHistory(matches) {
     const history = window.DeadlockMatchTrends.compareHistory(matches);
     const renderVersion = ++matchHistoryRenderVersion;
     matchHistoryList.replaceChildren(...history.map(createMatchHistoryItem));
+    document.querySelector("#matches-played").textContent = formatNumber(history.length);
     matchHistoryStatus.textContent = history.length
         ? `Showing ${history.length} matches, newest first. Each arrow compares the match with the one played before it.`
         : "No matches are available for this player.";
@@ -449,6 +449,29 @@ function renderMatchHistory(matches) {
                 }
             });
         });
+}
+
+async function loadMatchHistory(accountId) {
+    try {
+        const matches = await fetchJson(`/api/user/${encodeURIComponent(accountId)}/matches`);
+        if (!Array.isArray(matches)) throw new Error("Unexpected match history response.");
+
+        renderMatchTrends(matches);
+        renderMatchHistory(matches);
+    } catch (error) {
+        if (error.message === "No matches were found") {
+            renderMatchTrends([]);
+            renderMatchHistory([]);
+            return;
+        }
+
+        showTrendMessage("Match history is unavailable");
+        document.querySelector("#matches-played").textContent = "—";
+        matchHistoryList.replaceChildren();
+        matchHistoryButton.textContent = "Match history unavailable";
+        matchHistoryButton.disabled = true;
+        matchHistoryStatus.textContent = "Match history could not be loaded. Please try searching again later.";
+    }
 }
 
 
@@ -1055,6 +1078,8 @@ searchForm?.addEventListener("submit", async event => {
         currentPlayerName = player.personaname;
         renderPlayer(player);
         playerLoaded = true;
+
+        await loadMatchHistory(player.account_id);
 
         const records = await fetchJson(`/api/user/${encodeURIComponent(player.account_id)}/hero-stats`);
         renderStats(Array.isArray(records) ? records : []);

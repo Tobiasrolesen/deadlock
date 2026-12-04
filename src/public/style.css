@@ -19,6 +19,10 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-padding-top: 84px;
+}
+
 body {
     min-width: 320px;
     min-height: 100vh;
@@ -44,6 +48,9 @@ a {
 }
 
 .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     min-height: 76px;
     display: flex;
     align-items: center;
@@ -415,6 +422,24 @@ a {
     margin-bottom: 20px;
 }
 
+.trend-panel .panel-heading {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.trend-panel .panel-heading > div {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.trend-panel .history-button {
+    flex: 0 1 260px;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .panel {
     padding: 22px;
 }
@@ -569,6 +594,10 @@ a {
 }
 
 @media (max-width: 900px) {
+    html {
+        scroll-padding-top: 130px;
+    }
+
     .site-header {
         flex-wrap: wrap;
         gap: 12px 24px;
@@ -590,6 +619,10 @@ a {
 }
 
 @media (max-width: 640px) {
+    html {
+        scroll-padding-top: 134px;
+    }
+
     .site-header {
         padding: 12px 18px 15px;
     }
@@ -1657,7 +1690,7 @@ a {
 
 .trend-stat-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: 10px;
 }
 
@@ -1939,7 +1972,7 @@ a {
 
 .match-history-stat-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
     gap: 9px;
     margin-top: 11px;
 }
@@ -2160,20 +2193,6 @@ a {
     .player-section,
     .popular-heroes-section {
         margin-top: 34px;
-    }
-
-    .trend-panel .panel-heading {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .trend-stat-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .history-button {
-        width: 100%;
     }
 
     .match-history-dialog-content {
@@ -2774,6 +2793,7 @@ a {
 
 .played-hero-stat {
     margin: 0;
+    max-width: 100%;
     padding: 5px 8px;
     border: 1px solid rgba(112, 212, 147, 0.15);
     border-radius: 6px;
@@ -2782,6 +2802,7 @@ a {
     font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
 .played-hero-image {
@@ -2795,12 +2816,20 @@ a {
     font-size: 0.9rem;
     font-weight: 700;
     margin: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .played-hero-matches {
     font-size: 0.8rem;
     opacity: 0.7;
     margin: 0;
+}
+
+@media (max-width: 640px) {
+    .played-heroes-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* ===== Hero profile details ===== */
