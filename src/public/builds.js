@@ -136,6 +136,8 @@ function renderBuilds(builds) {
         button.addEventListener("click", () => {
             buttons.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
             buildDetails.replaceChildren(createBuild(build));
+            //Sender brugeren ned til det valgte build
+            buildDetails.scrollIntoView({ behavior: "smooth", block: "start" });
         });
         buttons.push(button);
         name.append(button);
