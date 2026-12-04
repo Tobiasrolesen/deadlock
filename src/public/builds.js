@@ -1,14 +1,17 @@
 const heroSearch = document.getElementById("hero-search");
-const heroSelect = document.getElementById("hero-select");
+const heroOptions = document.getElementById("hero-options");
 const buildsStatus = document.getElementById("builds-status");
 const buildsList = document.getElementById("builds-list");
 const buildDetails = document.getElementById("build-details");
 const retryButton = document.getElementById("builds-retry");
 
 let heroes = [];
+let filteredHeroes = [];
 let itemsById = new Map();
 let ready = false;
 let requestVersion = 0;
+let selectedHeroId = "";
+let activeHeroIndex = -1;
 
 async function getJson(url) {
     const response = await fetch(url);
@@ -16,25 +19,71 @@ async function getJson(url) {
     return response.json();
 }
 
-function option(value, label) {
-    const element = document.createElement("option");
-    element.value = value;
-    element.textContent = label;
-    return element;
-}
-
-function filterHeroes() {
+function filterHeroes(showOptions = true) {
     const term = heroSearch.value.trim().toLowerCase();
-    const matches = heroes.filter(hero => hero.name.toLowerCase().includes(term));
-    heroSelect.replaceChildren(
-        option("", matches.length ? "Choose a hero" : "No matching heroes"),
-        ...matches.map(hero => option(String(hero.id), hero.name))
-    );
+    filteredHeroes = heroes.filter(hero => hero.name.toLowerCase().includes(term));
+    activeHeroIndex = -1;
+    heroOptions.replaceChildren(...filteredHeroes.map(hero => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "hero-option";
+        button.id = `hero-option-${hero.id}`;
+        button.setAttribute("role", "option");
+        button.setAttribute("aria-selected", "false");
+        button.textContent = hero.name;
+        button.addEventListener("click", () => chooseHero(hero));
+        return button;
+    }));
+    heroOptions.hidden = !showOptions || filteredHeroes.length === 0;
+    heroSearch.setAttribute("aria-expanded", String(!heroOptions.hidden));
+    heroSearch.removeAttribute("aria-activedescendant");
+    selectedHeroId = "";
     requestVersion += 1;
     buildsList.replaceChildren();
     buildDetails.replaceChildren();
     retryButton.hidden = true;
-    buildsStatus.textContent = matches.length ? "Choose a hero to see builds." : "No heroes match your search.";
+    buildsStatus.textContent = filteredHeroes.length ? "Choose a hero to see builds." : "No heroes match your search.";
+}
+
+function setActiveHero(index) {
+    activeHeroIndex = (index + filteredHeroes.length) % filteredHeroes.length;
+    for (const [optionIndex, option] of [...heroOptions.children].entries()) {
+        option.setAttribute("aria-selected", String(optionIndex === activeHeroIndex));
+    }
+    heroSearch.setAttribute("aria-activedescendant", `hero-option-${filteredHeroes[activeHeroIndex].id}`);
+}
+
+function chooseHero(hero) {
+    selectedHeroId = String(hero.id);
+    heroSearch.value = hero.name;
+    heroOptions.hidden = true;
+    heroSearch.setAttribute("aria-expanded", "false");
+    heroSearch.removeAttribute("aria-activedescendant");
+    return loadBuilds(selectedHeroId);
+}
+
+function handleHeroSearchKeydown(event) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (filteredHeroes.length) {
+            event.preventDefault();
+            if (heroOptions.hidden) filterHeroes(true);
+            setActiveHero(activeHeroIndex + (event.key === "ArrowDown" ? 1 : -1));
+        }
+        return;
+    }
+    if (event.key === "Escape") {
+        heroOptions.hidden = true;
+        heroSearch.setAttribute("aria-expanded", "false");
+        heroSearch.removeAttribute("aria-activedescendant");
+        return;
+    }
+    if (event.key === "Enter" && filteredHeroes.length) {
+        event.preventDefault();
+        const exactMatch = filteredHeroes.find(
+            hero => hero.name.toLowerCase() === heroSearch.value.trim().toLowerCase()
+        );
+        return chooseHero(filteredHeroes[activeHeroIndex] || exactMatch || filteredHeroes[0]);
+    }
 }
 
 function addText(parent, tag, text, className) {
@@ -154,8 +203,7 @@ function renderBuilds(builds) {
     buildDetails.replaceChildren(createBuild(builds[0]));
 }
 
-async function loadBuilds() {
-    const heroId = heroSelect.value;
+async function loadBuilds(heroId = selectedHeroId) {
     const version = ++requestVersion;
     buildsList.replaceChildren();
     buildDetails.replaceChildren();
@@ -194,7 +242,7 @@ async function initialize() {
     ready = false;
     requestVersion += 1;
     heroSearch.disabled = true;
-    heroSelect.disabled = true;
+    heroOptions.hidden = true;
     retryButton.hidden = true;
     buildsStatus.textContent = "Loading heroes and items…";
     try {
@@ -207,8 +255,7 @@ async function initialize() {
         itemsById = new Map(items.map(item => [item.id, item]));
         ready = true;
         heroSearch.disabled = false;
-        heroSelect.disabled = false;
-        filterHeroes();
+        filterHeroes(false);
     } catch (error) {
         console.error("Could not load heroes or items:", error);
         buildsStatus.textContent = "Could not load heroes or items. Please try again.";
@@ -217,6 +264,13 @@ async function initialize() {
 }
 
 heroSearch.addEventListener("input", filterHeroes);
-heroSelect.addEventListener("change", loadBuilds);
+heroSearch.addEventListener("focus", () => {
+    if (selectedHeroId) {
+        heroSearch.select();
+    } else {
+        filterHeroes(true);
+    }
+});
+heroSearch.addEventListener("keydown", handleHeroSearchKeydown);
 retryButton.addEventListener("click", () => ready ? loadBuilds() : initialize());
 initialize();

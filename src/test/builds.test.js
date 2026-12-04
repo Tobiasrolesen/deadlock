@@ -16,7 +16,7 @@ test('builds page is reachable from items', async () => {
     expect(items.text).toContain('href="/items/builds"');
     expect(builds.status).toBe(200);
     expect(builds.text).toContain('id="hero-search"');
-    expect(builds.text).toContain('id="hero-select"');
+    expect(builds.text).toContain('id="hero-options"');
     expect(builds.text).toContain('id="build-details"');
 });
 
@@ -134,13 +134,14 @@ test('hero search, build items, empty results, errors and stale responses', asyn
             children: [], listeners: {}, attributes: {}, value: '', textContent: '', hidden: false,
             addEventListener(type, handler) { this.listeners[type] = handler; },
             setAttribute(name, value) { this.attributes[name] = value; },
+            removeAttribute(name) { delete this.attributes[name]; },
             append(...children) { this.children.push(...children); },
             replaceChildren(...children) { this.children = children; this.value = children[0]?.value || ''; },
             scrollIntoView() { this.scrolled = true; },
         };
     }
     const elements = Object.fromEntries(
-        ['hero-search', 'hero-select', 'builds-status', 'builds-list', 'build-details', 'builds-retry']
+        ['hero-search', 'hero-options', 'builds-status', 'builds-list', 'build-details', 'builds-retry']
             .map(id => [id, element()])
     );
     const document = { getElementById: id => elements[id], createElement: element };
@@ -149,6 +150,7 @@ test('hero search, build items, empty results, errors and stale responses', asyn
     const fetch = vi.fn(async url => {
         if (url.endsWith('/heroes')) return { ok: true, json: async () => [
             { id: 1, name: 'Infernus' }, { id: 2, name: 'Seven' },
+            { id: 3, name: 'Abrams' }, { id: 4, name: 'Sable' },
         ] };
         if (url.endsWith('/items')) return { ok: true, json: async () => [
             { id: 10, name: 'Ammo', cost: 500, slot: 'weapon', image: 'https://example.com/item.png' },
@@ -162,14 +164,17 @@ test('hero search, build items, empty results, errors and stale responses', asyn
     const flush = () => new Promise(resolve => setImmediate(resolve));
     await flush();
     const search = elements['hero-search'];
-    const select = elements['hero-select'];
+    const options = elements['hero-options'];
     const status = elements['builds-status'];
     const list = elements['builds-list'];
+    search.value = 'ab';
+    search.listeners.input();
+    expect(options.children.map(child => child.textContent)).toEqual(['Abrams', 'Sable']);
+    expect(options.hidden).toBe(false);
     search.value = 'inFER';
     search.listeners.input();
-    expect(select.children.map(child => child.textContent)).toEqual(['Choose a hero', 'Infernus']);
-    select.value = '1';
-    const loading = select.listeners.change();
+    expect(options.children.map(child => child.textContent)).toEqual(['Infernus']);
+    const loading = search.listeners.keydown({ key: 'Enter', preventDefault() {} });
     resolveBuild({ ok: true, json: async () => ({ season: { name: 'Season 2', start_timestamp: 1000 }, builds: [{
         ranked_stats: { matches: 100, wins: 55, players: 12 },
         hero_build: { name: 'Starter', description: 'Guide', version: 3, hero_build_id: 20,
@@ -204,10 +209,12 @@ test('hero search, build items, empty results, errors and stale responses', asyn
     expect(rows[1].children[1].children[0].attributes['aria-pressed']).toBe('true');
     expect(rows[0].children[1].children[0].attributes['aria-pressed']).toBe('false');
 
-    select.value = '1';
-    const stale = select.listeners.change();
-    select.value = '2';
-    await select.listeners.change();
+    search.value = 'Infernus';
+    search.listeners.input();
+    const stale = search.listeners.keydown({ key: 'Enter', preventDefault() {} });
+    search.value = 'Seven';
+    search.listeners.input();
+    await search.listeners.keydown({ key: 'Enter', preventDefault() {} });
     resolveBuild({ ok: true, json: async () => ({ season: { name: 'Old', start_timestamp: 1 }, builds: [] }) });
     await stale;
     expect(list.children).toHaveLength(0);
@@ -215,7 +222,7 @@ test('hero search, build items, empty results, errors and stale responses', asyn
     expect(status.textContent).toContain('No season-updated builds found');
 
     fail = true;
-    await select.listeners.change();
+    await search.listeners.keydown({ key: 'Enter', preventDefault() {} });
     expect(status.textContent).toBe('Could not load builds. Please try again.');
     expect(elements['builds-retry'].hidden).toBe(false);
     search.value = 'missing';
@@ -227,14 +234,16 @@ test('catalog loading failure can be retried', async () => {
     const source = readFileSync(new URL('../public/builds.js', import.meta.url), 'utf8');
     function element() {
         return {
-            children: [], listeners: {}, value: '', textContent: '', hidden: false,
+            children: [], listeners: {}, attributes: {}, value: '', textContent: '', hidden: false,
             addEventListener(type, handler) { this.listeners[type] = handler; },
+            setAttribute(name, value) { this.attributes[name] = value; },
+            removeAttribute(name) { delete this.attributes[name]; },
             append(...children) { this.children.push(...children); },
             replaceChildren(...children) { this.children = children; },
         };
     }
     const elements = Object.fromEntries(
-        ['hero-search', 'hero-select', 'builds-status', 'builds-list', 'build-details', 'builds-retry']
+        ['hero-search', 'hero-options', 'builds-status', 'builds-list', 'build-details', 'builds-retry']
             .map(id => [id, element()])
     );
     let available = false;
@@ -247,9 +256,9 @@ test('catalog loading failure can be retried', async () => {
     });
     await new Promise(resolve => setImmediate(resolve));
     expect(elements['builds-status'].textContent).toBe('Could not load heroes or items. Please try again.');
-    expect(elements['hero-select'].disabled).toBe(true);
+    expect(elements['hero-search'].disabled).toBe(true);
     available = true;
     await elements['builds-retry'].listeners.click();
-    expect(elements['hero-select'].disabled).toBe(false);
+    expect(elements['hero-search'].disabled).toBe(false);
     expect(elements['builds-status'].textContent).toBe('Choose a hero to see builds.');
 });

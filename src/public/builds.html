@@ -32,13 +32,12 @@
         <div class="page-hero-inner builds-controls">
             <div class="builds-filter">
                 <label for="hero-search">Search heroes</label>
-                <input id="hero-search" type="search" placeholder="Search by hero name" autocomplete="off" disabled>
-            </div>
-            <div class="builds-filter">
-                <label for="hero-select">Hero</label>
-                <select id="hero-select" disabled>
-                    <option value="">Loading heroes…</option>
-                </select>
+                <div class="hero-combobox">
+                    <input id="hero-search" type="search" role="combobox" aria-autocomplete="list"
+                           aria-expanded="false" aria-controls="hero-options"
+                           placeholder="Search by hero name" autocomplete="off" disabled>
+                    <div id="hero-options" class="hero-options" role="listbox" hidden></div>
+                </div>
             </div>
         </div>
         <p class="builds-explanation">Showing builds updated during the current ranked season from the 10 most-played builds in ranked matches (minimum 20 matches). Match statistics cover the whole season and may include earlier build versions. Popularity is not an official recommendation.</p>
