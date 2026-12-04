@@ -4,6 +4,53 @@ import { readFileSync } from 'node:fs';
 import { Script, runInNewContext } from 'node:vm';
 import app from '../app.js';
 
+function createFrontendContext(fetchHandler = async () => { throw new Error('API unavailable'); }) {
+    const elements = new Map();
+    const getElement = selector => {
+        if (!elements.has(selector)) {
+            elements.set(selector, {
+                textContent: '',
+                className: '',
+                style: {},
+                dataset: {},
+                children: [],
+                listeners: {},
+                addEventListener(type, listener) { this.listeners[type] = listener; },
+                append(...children) { this.children.push(...children); },
+                replaceChildren(...children) { this.children = children; },
+                closest() { return null; },
+                querySelector(childSelector) { return getElement(childSelector); },
+                querySelectorAll() { return []; },
+                scrollIntoView() {},
+                setAttribute() {},
+            });
+        }
+        return elements.get(selector);
+    };
+    const document = {
+        getElementById(id) { return getElement(`#${id}`); },
+        querySelector(selector) {
+            return ['#hero-scoreboard', '#patchnote-list', '#itemList'].includes(selector)
+                ? null
+                : getElement(selector);
+        },
+        createElement() { return getElement(`element-${elements.size}`); },
+    };
+    const trends = {};
+    runInNewContext(readFileSync(new URL('../public/match-trend.js', import.meta.url), 'utf8'), trends);
+    const context = {
+        document,
+        fetch: (...args) => fetchHandler(...args),
+        localStorage: { getItem() { return null; } },
+        URL,
+        window: { DeadlockMatchTrends: trends.DeadlockMatchTrends },
+        console: { error() {} },
+    };
+    runInNewContext(readFileSync(new URL('../public/public.js', import.meta.url), 'utf8'), context);
+
+    return { context, elements, setFetchHandler(handler) { fetchHandler = handler; } };
+}
+
 test('GET / serves the overview page and its frontend assets', async () => {
     const page = await request(app).get('/');
 
@@ -118,6 +165,140 @@ test('profile overview displays KDA ratio and average K/D/A per match', () => {
     context.renderStats([{ matches_played: 1, kills: 5, deaths: 0, assists: 3 }]);
     expect(elements.get('#kda-ratio').textContent).toBe('8');
     expect(elements.get('#average-kda').textContent).toBe('5 / 0 / 3');
+});
+
+test('profile match count and history list use the same available match data', async () => {
+    const matches = Array.from({ length: 83 }, (_, index) => ({
+        match_id: index,
+        start_time: index + 1,
+        player_kills: 4,
+        player_deaths: 2,
+        player_assists: 6,
+    }));
+    const { context, elements } = createFrontendContext(async () => ({
+        ok: true,
+        async json() { return matches; },
+    }));
+
+    context.renderStats([{ matches_played: 80, wins: 40, kills: 120, deaths: 60, assists: 180 }]);
+    await context.loadMatchHistory(123);
+
+    expect(elements.get('#matches-played').textContent).toBe('83');
+    expect(elements.get('#match-history-button').textContent).toBe('View match history (83)');
+    expect(elements.get('#match-history-list').children).toHaveLength(83);
+});
+
+test('player search loads match history before hero stats and keeps the history count', async () => {
+    const matches = Array.from({ length: 83 }, (_, index) => ({
+        match_id: index,
+        start_time: index + 1,
+        player_kills: 4,
+        player_deaths: 2,
+        player_assists: 6,
+    }));
+    const requests = [];
+    const { elements } = createFrontendContext(async url => {
+        requests.push(url);
+        if (url === '/api/user/123') {
+            return { ok: true, async json() { return { account_id: 123, personaname: 'Test Player', avatar: 'https://example.com/avatar.png' }; } };
+        }
+        if (url.endsWith('/matches')) return { ok: true, async json() { return matches; } };
+        if (url.endsWith('/hero-stats')) {
+            return { ok: true, async json() { return [{ matches_played: 80, wins: 40, kills: 120, deaths: 60, assists: 180 }]; } };
+        }
+        if (url.includes('/herolist?')) return { ok: true, async json() { return []; } };
+        return { ok: false, async json() { return { message: 'Unexpected request' }; } };
+    });
+    elements.get('#player-query').value = '123';
+
+    await elements.get('#player-search').listeners.submit({ preventDefault() {} });
+
+    expect(requests.indexOf('/api/user/123/matches')).toBeLessThan(requests.indexOf('/api/user/123/hero-stats'));
+    expect(elements.get('#matches-played').textContent).toBe('83');
+    expect(elements.get('#match-history-button').textContent).toBe('View match history (83)');
+    expect(elements.get('#match-history-list').children).toHaveLength(83);
+});
+
+test('match history remains available when the player has no hero stats', async () => {
+    const matches = [
+        { match_id: 1, start_time: 2, player_kills: 4, player_deaths: 2 },
+        { match_id: 2, start_time: 1, player_kills: 3, player_deaths: 3 },
+    ];
+    const { elements } = createFrontendContext(async url => {
+        if (url === '/api/user/123') {
+            return { ok: true, async json() { return { account_id: 123, personaname: 'Test Player', avatar: 'https://example.com/avatar.png' }; } };
+        }
+        if (url.endsWith('/matches')) return { ok: true, async json() { return matches; } };
+        return { ok: false, async json() { return { message: 'No hero stats were found' }; } };
+    });
+    elements.get('#player-query').value = '123';
+
+    await elements.get('#player-search').listeners.submit({ preventDefault() {} });
+
+    expect(elements.get('#matches-played').textContent).toBe('2');
+    expect(elements.get('#match-history-list').children).toHaveLength(2);
+});
+
+test('empty match history is shown as zero when the API reports no matches', async () => {
+    const { context, elements } = createFrontendContext(async () => ({
+        ok: false,
+        async json() { return { message: 'No matches were found' }; },
+    }));
+
+    await context.loadMatchHistory(123);
+
+    expect(elements.get('#matches-played').textContent).toBe('0');
+    expect(elements.get('#match-history-button').textContent).toBe('View match history (0)');
+    expect(elements.get('#match-history-list').children).toHaveLength(0);
+    expect(elements.get('#match-history-status').textContent).toBe('No matches are available for this player.');
+});
+
+test('match history service errors remain unavailable instead of displaying zero', async () => {
+    const { context, elements } = createFrontendContext(async () => ({
+        ok: false,
+        async json() { return { message: 'Service unavailable' }; },
+    }));
+
+    await context.loadMatchHistory(123);
+
+    expect(elements.get('#matches-played').textContent).toBe('—');
+    expect(elements.get('#match-history-button').textContent).toBe('Match history unavailable');
+    expect(elements.get('#match-history-status').textContent).toContain('could not be loaded');
+});
+
+test('an invalid match history response remains unknown instead of displaying zero', async () => {
+    const { context, elements } = createFrontendContext(async () => ({
+        ok: true,
+        async json() { return { matches: [] }; },
+    }));
+
+    await context.loadMatchHistory(123);
+
+    expect(elements.get('#matches-played').textContent).toBe('—');
+    expect(elements.get('#match-history-button').textContent).toBe('Match history unavailable');
+});
+
+test('starting a new player resets the previous match count before history loads', async () => {
+    const { context, elements, setFetchHandler } = createFrontendContext(async () => ({
+        ok: true,
+        async json() {
+            return [{ start_time: 2, player_kills: 1, player_deaths: 1 }, { start_time: 1, player_kills: 1, player_deaths: 1 }];
+        },
+    }));
+
+    await context.loadMatchHistory(123);
+    expect(elements.get('#matches-played').textContent).toBe('2');
+
+    context.renderPlayer({ account_id: 456, personaname: 'New Player', avatar: 'https://example.com/avatar.png' });
+    expect(elements.get('#matches-played').textContent).toBe('—');
+
+    setFetchHandler(async () => ({
+        ok: false,
+        async json() { return { message: 'Service unavailable' }; },
+    }));
+    await context.loadMatchHistory(456);
+
+    expect(elements.get('#matches-played').textContent).toBe('—');
 });
 
 test('index uses semantic elements for content headings and the player profile', () => {
