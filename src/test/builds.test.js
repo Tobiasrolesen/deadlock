@@ -136,6 +136,7 @@ test('hero search, build items, empty results, errors and stale responses', asyn
             setAttribute(name, value) { this.attributes[name] = value; },
             append(...children) { this.children.push(...children); },
             replaceChildren(...children) { this.children = children; this.value = children[0]?.value || ''; },
+            scrollIntoView() { this.scrolled = true; },
         };
     }
     const elements = Object.fromEntries(
@@ -199,6 +200,7 @@ test('hero search, build items, empty results, errors and stale responses', asyn
     expect(status.textContent).toContain('ranked by matches');
     rows[1].children[1].children[0].listeners.click();
     expect(details.children[0].children[0].textContent).toBe('Second');
+    expect(details.scrolled).toBe(true);
     expect(rows[1].children[1].children[0].attributes['aria-pressed']).toBe('true');
     expect(rows[0].children[1].children[0].attributes['aria-pressed']).toBe('false');
 
