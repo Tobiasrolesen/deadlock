@@ -1266,8 +1266,7 @@ a {
     letter-spacing: 0.06em;
 }
 
-.builds-filter input,
-.builds-filter select {
+.builds-filter input {
     width: 100%;
     min-height: 42px;
     padding: 0 12px;
@@ -1278,8 +1277,43 @@ a {
     font: inherit;
 }
 
+.hero-combobox {
+    position: relative;
+}
+
+.hero-options {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 25%);
+}
+
+.hero-option {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    color: var(--text);
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.hero-option:hover,
+.hero-option[aria-selected="true"] {
+    background: var(--page);
+}
+
 .builds-filter input:focus-visible,
-.builds-filter select:focus-visible,
+.hero-option:focus-visible,
 .build-select:focus-visible {
     outline: 2px solid var(--green);
     outline-offset: 2px;
