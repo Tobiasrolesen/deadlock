@@ -2255,6 +2255,31 @@ a {
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
 }
 
+.guide-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 14px;
+}
+
+/* Vis hvilke tekstfelter og billeder admin kan redigere uden at ændre besøgendes visning. */
+.map-guide-box.is-editing [contenteditable="true"],
+.map-heading [contenteditable="true"] {
+    outline: 1px dashed rgba(112, 212, 147, 0.65);
+    outline-offset: 3px;
+    cursor: text;
+}
+
+.map-guide-box.is-editing img[role="button"] {
+    cursor: pointer;
+    outline: 1px dashed rgba(112, 212, 147, 0.65);
+    outline-offset: 3px;
+}
+
+.map-guide-box.is-editing img[role="button"]:focus-visible {
+    outline-style: solid;
+}
+
 .map-guide-box > section + section {
     border-top: 1px solid rgba(112, 212, 147, 0.13);
 }
