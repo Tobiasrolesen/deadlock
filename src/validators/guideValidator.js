@@ -4,7 +4,7 @@ import Joi from "joi";
 const guideUpdateSchema = Joi.object({
     title: Joi.string().trim().min(1).max(160).required(),
     intro: Joi.string().trim().min(1).max(500).required(),
-    textSlots: Joi.array().items(Joi.string().max(10000).allow(null)).min(1).max(2000).required(),
+    textSlots: Joi.array().items(Joi.string().pattern(/\S/).max(10000).allow(null)).min(1).max(2000).required(),
 }).required();
 
 export function validateGuideUpdate(req, res, next) {
