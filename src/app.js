@@ -11,8 +11,8 @@ import adminRoutes from './routes/adminRoutes.js';
 import buildsRoutes from './routes/buildsRoutes.js';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
 
-//Mongoose connection
-mongoose.connect("mongodb://127.0.0.1:27017/deadlock");
+//Mongoose connection. Serveren starter ikke, hvis der ikke er forbindelse inden 5 sekunder
+await mongoose.connect("mongodb://127.0.0.1:27017/deadlock", { serverSelectionTimeoutMS: 5000 });
 
 const app = express();
 app.use(morgan("dev")); //Logger alle requests i terminalen

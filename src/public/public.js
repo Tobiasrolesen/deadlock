@@ -2,7 +2,6 @@ const searchForm = document.querySelector("#player-search");
 const searchInput = document.querySelector("#player-query");
 const searchButton = searchForm?.querySelector("button[type='submit']");
 const profileContent = document.querySelector("#profile-content");
-const favoriteButton = document.querySelector("#favorite-button");
 const playerAvatar = document.querySelector("#player-avatar");
 const avatarFallback = document.querySelector("#avatar-fallback");
 const patchnoteList = document.querySelector("#patchnote-list");
@@ -51,6 +50,7 @@ const matchHeroDetailsCache = new Map();
 let matchHistoryRenderVersion = 0;
 let playedHeroesRenderVersion = 0;
 let heroListRequestVersion = 0;
+let heroDetailsRenderVersion = 0;
 const MAX_HERO_MATCHES = 5;
 
 const formatNumber = value => new Intl.NumberFormat("en-US", {
@@ -78,12 +78,6 @@ function setProgress(selector, value, max = 100) {
     }
 }
 
-function updateFavoriteButton(accountId) {
-    const isFavorite = localStorage.getItem(`deadlock-favorite-${accountId}`) === "true";
-    favoriteButton.setAttribute("aria-pressed", String(isFavorite));
-    favoriteButton.innerHTML = `<span aria-hidden="true">${isFavorite ? "★" : "☆"}</span> ${isFavorite ? "Added to favorites" : "Add to favorites"}`;
-}
-
 function resetStats() {
     [
         "#win-rate", "#kda-ratio", "#average-kda", "#matches-played", "#damage-per-minute",
@@ -98,7 +92,6 @@ function resetStats() {
 function renderPlayer(player) {
     document.querySelector("#page-title").textContent = player.personaname || "Unknown player";
     document.querySelector("#steam-id").textContent = `Steam ID: ${player.account_id}`;
-    document.querySelector("#profile-updated").textContent = "Profile loaded just now";
     avatarFallback.textContent = (player.personaname || "DL").slice(0, 2).toUpperCase();
 
     playedHeroesRenderVersion++;
@@ -129,14 +122,11 @@ function renderPlayer(player) {
         avatarFallback.hidden = false;
     }
 
-    favoriteButton.dataset.accountId = player.account_id;
-    favoriteButton.hidden = false;
-    updateFavoriteButton(player.account_id);
     resetStats();
-    showTrendMessage("Loading recent match history…");
+    showTrendMessage("");
     matchHistoryButton.disabled = true;
     matchHistoryButton.textContent = "Loading match history…";
-    matchHistoryStatus.textContent = "Loading this player's match history…";
+    matchHistoryStatus.textContent = "";
     matchHistoryList.replaceChildren();
     profileContent.hidden = false;
     profileContent.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -614,7 +604,7 @@ async function loadHeroScoreboard() {
         }));
 
         heroScoreboard.replaceChildren(...cards);
-        heroScoreboardStatus.textContent = "Popular picks in normal matches, ranked by matches played. Popularity does not indicate win rate.";
+        heroScoreboardStatus.textContent = "";
     } catch {
         heroScoreboardStatus.textContent = "Global hero stats are temporarily unavailable.";
     }
@@ -626,10 +616,10 @@ async function loadPatchnotes() {
         const latestPatchnotes = Array.isArray(patchnotes) ? patchnotes.slice(0, 3) : [];
         patchnoteList.replaceChildren(...latestPatchnotes.map(createPatchnoteCard));
         patchnotesStatus.textContent = latestPatchnotes.length
-            ? "Latest updates from the Deadlock API."
+            ? ""
             : "No patch notes are available right now.";
     } catch {
-        patchnotesStatus.textContent = "Patch notes are temporarily unavailable. Player search is still available.";
+        patchnotesStatus.textContent = "Patch notes are temporarily unavailable.";
     }
 }
 
@@ -959,6 +949,7 @@ function getHeroSortStat(record) {
 
 async function openHeroDetails(heroId, details) {
     selectedHeroId = heroId;
+    const renderVersion = ++heroDetailsRenderVersion;
 
     heroDetailsTitle.textContent = `${currentPlayerName}'s Hero Stats`;
 
@@ -968,6 +959,8 @@ async function openHeroDetails(heroId, details) {
 
     heroDetailsStatus.textContent = "Loading hero stats...";
     heroDetailsContent.replaceChildren();
+    heroDetailsDescriptionShort.textContent = "";
+    heroDetailsDescription.textContent = "";
     heroMatchesButton.disabled = true;
 
     heroDetailsDialog.showModal();
@@ -976,6 +969,9 @@ async function openHeroDetails(heroId, details) {
         const stats = await fetchJson(
             `/api/user/${encodeURIComponent(currentPlayerId)}/herolist/${encodeURIComponent(heroId)}`
         );
+
+        // Undgå at en gammel helt blandes med en nyere.
+        if (renderVersion !== heroDetailsRenderVersion) return;
 
         const statLabels = {
             matches_played: "Matches played",
@@ -1043,6 +1039,7 @@ async function openHeroDetails(heroId, details) {
 
     } catch (error) {
         console.error(error);
+        if (renderVersion !== heroDetailsRenderVersion) return;
         heroDetailsStatus.textContent = "Could not load hero stats.";
     }
 }
@@ -1061,11 +1058,9 @@ searchForm?.addEventListener("submit", async event => {
 
     document.querySelector("#page-title").textContent = "Find a player profile";
     document.querySelector("#steam-id").textContent = "Search by player name or Steam ID to get started.";
-    document.querySelector("#profile-updated").textContent = "Powered by Deadlock API data";
     playerAvatar.hidden = true;
     avatarFallback.hidden = false;
     avatarFallback.textContent = "DL";
-    favoriteButton.hidden = true;
     profileContent.hidden = true;
 
     const isSteamId = /^\d+$/.test(query);
@@ -1090,7 +1085,16 @@ searchForm?.addEventListener("submit", async event => {
         renderStats(Array.isArray(records) ? records : []);
 
         await fetchPlayedHeroes(player.account_id);
-        showStatus("Player stats loaded successfully.", "success");
+        try {
+            const matches = await fetchJson(`/api/user/${encodeURIComponent(player.account_id)}/matches`);
+            renderMatchTrends(matches);
+            renderMatchHistory(matches);
+        } catch {
+            showTrendMessage("Match history is unavailable");
+            matchHistoryButton.textContent = "Match history unavailable";
+            matchHistoryStatus.textContent = "Match history could not be loaded. Please try searching again later.";
+        }
+        showStatus("");
     } catch (error) {
         const message = error.message === "User Not Found"
             ? "No player was found. Check the name or Steam ID and try again."
@@ -1098,21 +1102,17 @@ searchForm?.addEventListener("submit", async event => {
                 ? "Player found, but no hero statistics are available yet."
                 : error.message;
         showStatus(message, "error");
+        //Spilleren er fundet, men stats mangler. Ellers bliver felterne ved med at vise "Loading..."
+        if (playerLoaded) {
+            playerHeroList.textContent = "No heroes available.";
+            matchHistoryButton.textContent = "Match history unavailable";
+        }
     } finally {
         searchButton.disabled = false;
     }
 });
 
 
-
-favoriteButton?.addEventListener("click", () => {
-    const accountId = favoriteButton.dataset.accountId;
-    if (!accountId) return;
-
-    const isFavorite = favoriteButton.getAttribute("aria-pressed") === "true";
-    localStorage.setItem(`deadlock-favorite-${accountId}`, String(!isFavorite));
-    updateFavoriteButton(accountId);
-});
 
 function itemDescriptionToText(html) {
     const doc = new DOMParser().parseFromString(html || "", "text/html");

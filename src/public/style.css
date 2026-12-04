@@ -158,8 +158,7 @@ a {
     font-weight: 750;
 }
 
-.search-form button:hover,
-.favorite-button:hover {
+.search-form button:hover {
     background: #89e2a5;
 }
 
@@ -210,8 +209,7 @@ a {
     pointer-events: none;
 }
 
-.banner-copy,
-.favorite-button {
+.banner-copy {
     position: relative;
     z-index: 1;
 }
@@ -291,29 +289,6 @@ a {
     background: #153b29;
     font-size: 10px;
     font-weight: 650;
-}
-
-.favorite-button {
-    min-height: 41px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 8px;
-    color: #082014;
-    background: var(--green);
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 750;
-    transition: background-color 160ms ease;
-}
-
-.favorite-button span {
-    margin-right: 5px;
-    font-size: 15px;
-}
-
-.favorite-button[aria-pressed="true"] {
-    color: var(--green);
-    background: var(--green-dark);
 }
 
 .status-message {
@@ -700,10 +675,6 @@ a {
         flex-direction: column;
         gap: 7px;
         margin-top: 11px;
-    }
-
-    .favorite-button {
-        width: 100%;
     }
 
     .empty-state {
@@ -2745,10 +2716,52 @@ a {
     }
 }
 
+/* Burgermenu: en checkbox der kun vises på mobil. Menuen er åben, når den er slået til */
+.menu-toggle {
+    display: none;
+}
+
 @media (max-width: 640px) {
     .main-nav {
         flex-wrap: wrap;
         justify-content: flex-start;
+    }
+
+    .menu-toggle {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        margin: 0;
+        place-items: center;
+        appearance: none;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--green);
+        background: var(--surface-raised);
+        font-size: 22px;
+        cursor: pointer;
+    }
+
+    .menu-toggle::before {
+        content: "☰";
+    }
+
+    .menu-toggle:checked::before {
+        content: "×";
+    }
+
+    .menu-toggle:not(:checked) ~ .main-nav {
+        display: none;
+    }
+
+    .menu-toggle:checked ~ .main-nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .menu-toggle:checked ~ .main-nav .nav-link {
+        padding: 13px 10px;
+        font-size: 14px;
     }
 }
 

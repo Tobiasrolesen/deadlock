@@ -325,3 +325,11 @@ test('GET /api/user/id returns 404 for none existing id', async () => {
     expect(response.status).toBe(404);
     expect(response.body.message).toBe("User Not Found");
 });
+
+//Kampe mod bots må ikke tælles med, ellers passer antallet ikke med spillerens stats
+test('Match history only has unranked and ranked matches', async () => {
+    const matches = await getMatchHistoryByUserId("240091069");
+    matches.forEach(match => {
+        expect([1, 4]).toContain(match.match_mode);
+    });
+});
