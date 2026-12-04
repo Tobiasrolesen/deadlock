@@ -147,6 +147,18 @@ test("POST /api/guides/map/images/0 uploads an image for an authenticated admin"
     expect(uploadedImageUrl).toMatch(/^\/images\/guides\/[0-9a-f-]+\.png$/);
     const savedGuide = await request(app).get("/api/guides/map");
     expect(savedGuide.body.contentHtml).toContain(uploadedImageUrl);
+
+    const previousImageUrl = uploadedImageUrl;
+    const replacementResponse = await request(app)
+        .post("/api/guides/map/images/0")
+        .set("Authorization", "Bearer " + login.body.token)
+        .set("Content-Type", "image/png")
+        .send(png);
+
+    expect(replacementResponse.status).toBe(200);
+    uploadedImageUrl = replacementResponse.body.contentHtml.match(/<img\b[^>]*src="([^"]+)"/)[1];
+    await expect(readFile(new URL(`../public${previousImageUrl}`, import.meta.url)))
+        .rejects.toMatchObject({ code: "ENOENT" });
 });
 
 test("POST /api/guides/map/images/0 rejects invalid image bytes", async () => {

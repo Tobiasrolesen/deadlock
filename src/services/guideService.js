@@ -63,6 +63,10 @@ function addTextSlotCount(guide) {
     return guide ? { ...guide, textSlotCount: getGuideTextSlotCount(guide.contentHtml) } : null;
 }
 
+function isUploadedGuideImage(url) {
+    return /^\/images\/guides\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.(?:png|jpg|webp|gif)$/i.test(url);
+}
+
 export async function updateGuide(slug, title, intro, textSlots) {
     if (!guideSlugs.has(slug)) {
         return null;
@@ -99,6 +103,7 @@ export async function updateGuideImage(slug, imageIndex, contentType, imageBuffe
 
     let currentIndex = 0;
     let foundImage = false;
+    let previousImageUrl;
     const newImageUrl = `/images/guides/${crypto.randomUUID()}.${imageType.extension}`;
     // Indeks følger billedernes rækkefølge i guideindholdet, som også bruges af guidesidens billedklik.
     const updatedHtml = guide.contentHtml.replace(/<img\b[^>]*>/gi, imageTag => {
@@ -106,6 +111,8 @@ export async function updateGuideImage(slug, imageIndex, contentType, imageBuffe
             return imageTag;
         }
         foundImage = true;
+        const source = imageTag.match(/\bsrc=(?:"([^"]*)"|'([^']*)')/i);
+        previousImageUrl = source?.[1] ?? source?.[2];
         return imageTag.replace(/\bsrc=(?:"[^"]*"|'[^']*')/i, `src="${newImageUrl}"`);
     });
 
@@ -118,11 +125,29 @@ export async function updateGuideImage(slug, imageIndex, contentType, imageBuffe
     // Filnavnet er servergenereret; databasen gemmer kun den offentlige sti til billedet.
     await mkdir(guideImageDirectory, { recursive: true });
     await writeFile(filePath, imageBuffer, { flag: "wx" });
+    let updatedGuide;
     try {
-        return addTextSlotCount(await guideRepository.updateGuideContentBySlug(slug, updatedHtml));
+        updatedGuide = await guideRepository.updateGuideContentBySlug(slug, updatedHtml);
     } catch (error) {
         // Fjern den nye fil, hvis databaseopdateringen fejler, så der ikke efterlades en ubrugt upload.
         await unlink(filePath);
         throw error;
     }
+
+    if (previousImageUrl && isUploadedGuideImage(previousImageUrl)) {
+        try {
+            const currentGuides = await Promise.all(
+                [...guideSlugs].map(guideSlug => guideRepository.getGuideBySlug(guideSlug))
+            );
+            if (!currentGuides.some(currentGuide => currentGuide?.contentHtml.includes(previousImageUrl))) {
+                await unlink(path.join(publicDirectory, previousImageUrl.slice(1)));
+            }
+        } catch (error) {
+            if (error.code !== "ENOENT") {
+                console.error("Could not remove superseded guide image:", error);
+            }
+        }
+    }
+
+    return addTextSlotCount(updatedGuide);
 }
