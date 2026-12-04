@@ -106,7 +106,7 @@ export async function updateGuideImage(slug, imageIndex, contentType, imageBuffe
             return imageTag;
         }
         foundImage = true;
-        return imageTag.replace(/\bsrc=(["'])[^"']*\1/i, `src="${newImageUrl}"`);
+        return imageTag.replace(/\bsrc=(?:"[^"]*"|'[^']*')/i, `src="${newImageUrl}"`);
     });
 
     if (!foundImage || updatedHtml === guide.contentHtml) {
