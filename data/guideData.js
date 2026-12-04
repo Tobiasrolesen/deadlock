@@ -53,7 +53,7 @@ async function importGuides() {
     await Guide.bulkWrite(guides.map(({ slug, title, intro, contentHtml }) => ({
         updateOne: {
             filter: { slug },
-            update: { $set: { title, intro, contentHtml } },
+            update: { $setOnInsert: { title, intro, contentHtml } },
             upsert: true,
         },
     })));
