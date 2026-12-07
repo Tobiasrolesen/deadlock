@@ -13,7 +13,8 @@ import guideRoutes from "./routes/guideRoutes.js";
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
 
 //Mongoose connection. Serveren starter ikke, hvis der ikke er forbindelse inden 5 sekunder
-await mongoose.connect("mongodb://127.0.0.1:27017/deadlock", { serverSelectionTimeoutMS: 5000 });
+//MONGODB_URI sættes i vitest.config.js, så testene bruger deres egen database
+await mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/deadlock", { serverSelectionTimeoutMS: 5000 });
 
 const app = express();
 app.use(morgan("dev")); //Logger alle requests i terminalen
