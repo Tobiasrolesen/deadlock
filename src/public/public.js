@@ -1247,6 +1247,13 @@ heroDetailsClose?.addEventListener("click", () => {
     heroDetailsDialog.close();
 });
 
+//Klik uden for vinduet lukker det, ligesom ved kamphistorikken
+heroDetailsDialog?.addEventListener("click", event => {
+    if (event.target === heroDetailsDialog) {
+        heroDetailsDialog.close();
+    }
+});
+
 heroMatchesClose?.addEventListener("click", () => {
     heroMatchesDialog.close();
 });
