@@ -53,7 +53,7 @@ Serveren starter ikke, hvis den ikke kan få forbindelse til MongoDB inden for 5
 
 Der er ingen side til at oprette admins. Det er et bevidst valg, så det ikke er muligt udefra. En admin oprettes direkte i databasen:
 
-1. Lav en hash af adgangskoden (skift `MIN-ADGANGSKODE` ud):
+1. Lav en hash af adgangskoden (skift `MIN-ADGANGSKODE` ud med din egen):
 
    ```sh
    node -e "import('bcrypt').then(b => b.default.hash('MIN-ADGANGSKODE', 10)).then(console.log)"
