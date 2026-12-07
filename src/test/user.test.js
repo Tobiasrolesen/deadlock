@@ -333,6 +333,13 @@ test('GET /api/user/id returns 404 for none existing id', async () => {
     expect(response.body.message).toBe("User Not Found");
 });
 
+//API'et svarer 400 på et ID der ikke kan findes. Brugeren må ikke se API'ets egen fejlbesked
+test('GET /api/user/id/hero-stats returns 404 for none existing id', async () => {
+    const response = await request(app).get('/api/user/99999999999999999/hero-stats');
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe("No stats were found");
+});
+
 //Kampe mod bots må ikke tælles med, ellers passer antallet ikke med spillerens stats
 test('Match history only has unranked and ranked matches', async () => {
     const matches = await getMatchHistoryByUserId("240091069");

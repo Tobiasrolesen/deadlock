@@ -52,8 +52,12 @@ export async function getHeroStatsByUserId(user_id) {
         }));
 
     } catch (err) {
-        console.log(err);
-        throw err;
+        //400 og 404 betyder at spilleren ikke findes
+        if (err.response?.status === 400 || err.response?.status === 404) return null;
+
+        const error = new Error("Hero stats service unavailable", { cause: err });
+        error.status = 503;
+        throw error;
     }
 }
 
