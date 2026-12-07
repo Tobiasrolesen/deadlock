@@ -1085,15 +1085,6 @@ searchForm?.addEventListener("submit", async event => {
         renderStats(Array.isArray(records) ? records : []);
 
         await fetchPlayedHeroes(player.account_id);
-        try {
-            const matches = await fetchJson(`/api/user/${encodeURIComponent(player.account_id)}/matches`);
-            renderMatchTrends(matches);
-            renderMatchHistory(matches);
-        } catch {
-            showTrendMessage("Match history is unavailable");
-            matchHistoryButton.textContent = "Match history unavailable";
-            matchHistoryStatus.textContent = "Match history could not be loaded. Please try searching again later.";
-        }
         showStatus("");
     } catch (error) {
         const message = error.message === "User Not Found"
@@ -1102,10 +1093,9 @@ searchForm?.addEventListener("submit", async event => {
                 ? "Player found, but no hero statistics are available yet."
                 : error.message;
         showStatus(message, "error");
-        //Spilleren er fundet, men stats mangler. Ellers bliver felterne ved med at vise "Loading..."
+        //Spilleren er fundet, men stats mangler. Ellers bliver heltelisten ved med at vise "Loading..."
         if (playerLoaded) {
             playerHeroList.textContent = "No heroes available.";
-            matchHistoryButton.textContent = "Match history unavailable";
         }
     } finally {
         searchButton.disabled = false;
