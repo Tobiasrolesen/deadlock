@@ -32,8 +32,8 @@ export async function updateGuide(req, res) {
 
 export async function updateGuideImage(req, res) {
     const imageIndex = Number(req.params.index);
-    // express.raw giver en Buffer; afvis ugyldigt indeks eller forkert request-body før servicekaldet.
-    if (!Number.isSafeInteger(imageIndex) || imageIndex < 0 || !Buffer.isBuffer(req.body)) {
+    // express.raw giver en Buffer; afvis forkert request-body før servicekaldet. Indekset er tjekket i guideValidator.
+    if (!Buffer.isBuffer(req.body)) {
         return res.status(400).json({ message: "A valid image file and image index are required" });
     }
 
