@@ -159,6 +159,7 @@ export async function getSpecificHeroOfUser(id, heroId){
 
     if (!specificHero){
         const error = new Error("No played hero matches this id");
+        error.status = 404;
         throw error;
     }
 

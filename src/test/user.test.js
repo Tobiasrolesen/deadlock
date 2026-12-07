@@ -156,6 +156,13 @@ test('GET stats for specific user', async () => {
     expect(response.body).toHaveProperty('accuracy');
 });
 
+//En helt spilleren ikke har spillet findes ikke på spillerens liste
+test('GET stats for a hero the user has not played returns 404', async () => {
+    const response = await request(app).get('/api/user/240091069/herolist/999999');
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe("No played hero matches this id");
+});
+
 //Hente kamphistorik for enkelt helt
 test('GET matchhistory for specific hero', async () => {
     const userId = "240091069";
