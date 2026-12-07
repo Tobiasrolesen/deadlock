@@ -23,8 +23,9 @@ async function getSpecificHero(req, res, serviceFunction, errorMessage, ...args)
         return res.status(200).json(heroData);
     } catch (err){
         console.log(err);
-        return res.status(503).json({
-            message: errorMessage
+        //404 når spilleren ikke har spillet helten, ellers er API'et nede
+        return res.status(err.status === 404 ? 404 : 503).json({
+            message: err.status === 404 ? err.message : errorMessage
         });
     }
 }
